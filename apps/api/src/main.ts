@@ -3,12 +3,19 @@ import { createDb, runMigrations } from './db/client.js';
 import { seed } from './db/seed.js';
 import { loadConfig } from './shared/config.js';
 import { loggerOptions } from './shared/logger.js';
+import { sanitizeError } from './shared/safe-error.js';
 
 // Migrations e seed rodam antes de abrir a porta: o healthcheck só passa com o banco pronto.
 const config = loadConfig();
 const { db, pool } = createDb(config.databaseUrl);
-await runMigrations(db);
-await seed(db);
+try {
+  await runMigrations(db);
+  await seed(db);
+} catch (error) {
+  // Sem isto, o Node imprimiria o erro inteiro, com os parâmetros da query.
+  console.error('Falha ao preparar o banco:', sanitizeError(error));
+  process.exit(1);
+}
 
 const app = await buildApp({ db, webDist: config.webDist, logger: loggerOptions });
 
