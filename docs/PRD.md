@@ -76,7 +76,7 @@ Pontos que o brief não fixa:
 | Feature | Provê | Consome |
 |---|---|---|
 | F01 | Ambiente (`up`, `down`, `gates`), banco e migrations, contas, sessão, papéis `participant` e `organizer`, guardas de acesso, seed | — |
-| F02 | Entidade Evento, lock por evento, regras de visibilidade e venda, vitrine, lista do organizador, página de gestão com seções e guarda de posse | F01: sessão, papel `organizer`, contas da seed |
+| F02 | Entidade Evento (inclusive o estado `cancelled`, ainda sem a ação de cancelar), lock por evento, regras de visibilidade e venda, vitrine, lista do organizador, página de gestão com seções e guarda de posse | F01: sessão, papel `organizer`, contas da seed |
 | F03 | Entidade Ingresso, serviço de compra (vagas e preço), códigos, fila do gateway, "Meus ingressos" | F01: sessão do participante. F02: evento, lock, visibilidade |
 | F04 | Três rotas `/api/partner` com chave | F02: eventos à venda. F03: serviço de compra, ingresso |
 | F05 | Check-in e marca `checkedIn` | F02: página de gestão e posse. F03: ingresso e código |
@@ -105,6 +105,12 @@ graph LR
   F06 --> F07
 ```
 
+O grafo mostra as dependências diretas. F04 a F07 recebem sessão e papéis de F01 por meio de F02 e F03.
+
+O estado `cancelled` do evento nasce em F02 para que F04 e F05 não precisem alterar o modelo na wave paralela. Até a W5, os casos com evento cancelado são verificados por teste de integração com dados preparados no banco; o fluxo real é coberto por XF-F04-F06 e XF-F05-F06.
+
+A chave de parceiro pertence a F04 e tem valor padrão no Compose.
+
 ### 5.3 Waves
 
 | Wave | Features | Execução |
@@ -126,10 +132,10 @@ Formato: `CA-<feature>-<n>` são critérios da feature; `XF-<provedora>-<consumi
 |---|---|---|
 | CA-F01-01 | — | Em um clone limpo, `npm run up` deixa o produto acessível em `http://localhost:8080`, com a seed carregada, sem outro passo e sem chave de pagamento. |
 | CA-F01-02 | — | `npm run down` encerra tudo que o `up` iniciou; subir de novo funciona e a seed roda sem erro. |
-| CA-F01-03 | — | `npm run gates` roda lint, verificação de tipos, testes automatizados e rastreabilidade, passa na `main` e não deixa container em execução além dos que já existiam. |
+| CA-F01-03 | — | `npm run gates` roda lint, verificação de tipos, testes automatizados e rastreabilidade, passa na `main` e não deixa container em execução além dos que já existiam. A rastreabilidade sempre confere regras e arestas neste PRD; o mapeamento em contrato é exigido das features iniciadas ou concluídas no `state.json` (um XF, quando a consumidora está nesse grupo), e de todas quando todas estiverem concluídas. |
 | CA-F01-04 | — | Um visitante cria conta de participante (nome, e-mail, senha), sai e entra de novo; e-mail repetido é rejeitado. |
 | CA-F01-05 | R13 | A seed cria os organizadores A e B e um participante, que conseguem entrar; não há cadastro de organizador pelo produto. |
-| CA-F01-06 | R13 | Participante e visitante não acessam a área do organizador, nem pela tela nem pela API. |
+| CA-F01-06 | R13 | Participante e visitante não acessam a área do organizador: F01 entrega a tela protegida `/organizador/eventos` e um endpoint interno restrito ao papel `organizer`. |
 | CA-F01-07 | — | `AGENTS.md` tem os comandos de subir, derrubar e gates e o mapa dos artefatos; `CLAUDE.md` aponta para ele. |
 
 ### F02 — Eventos, vitrine e gestão
@@ -140,7 +146,7 @@ Formato: `CA-<feature>-<n>` são critérios da feature; `XF-<provedora>-<consumi
 | CA-F02-02 | R01 | Data de início no passado é rejeitada ao criar e ao editar. |
 | CA-F02-03 | R02 | Todo evento nasce rascunho e fica fora da vitrine; publicado aparece nela. |
 | CA-F02-04 | R04 | Cada evento tem página de gestão com URL própria, onde se edita e publica. |
-| CA-F02-05 | R13 | O organizador B não vê eventos de A na lista nem pelo endereço direto, e nenhum dado do evento é devolvido. |
+| CA-F02-05 | R13 | Na área de organizador, B não vê eventos de A na lista, na página de gestão nem na API interna de gestão; o endereço direto não devolve nenhum dado do evento. |
 | CA-F02-06 | R03 | Editar lotação e preço é aceito quando a lotação continua maior ou igual às vagas ocupadas. |
 
 ### F03 — Compra, gateway e Meus ingressos
@@ -173,7 +179,7 @@ Formato: `CA-<feature>-<n>` são critérios da feature; `XF-<provedora>-<consumi
 |---|---|---|
 | CA-F05-01 | R10 | Na página de gestão, um código confirmado e ainda não usado resulta em "Entrada liberada". |
 | CA-F05-02 | R10 | As mensagens seguem a ordem: "Ingresso inválido para este evento", "Evento cancelado", "Ingresso não confirmado", "Ingresso já utilizado", "Entrada liberada". |
-| CA-F05-03 | R09, R10 | Código de evento de outro organizador ou inexistente resulta em "Ingresso inválido para este evento". |
+| CA-F05-03 | R09, R10 | Código inexistente ou de qualquer outro evento, inclusive do mesmo organizador, resulta em "Ingresso inválido para este evento". |
 | CA-F05-04 | R10 | Duas leituras simultâneas do mesmo código liberam uma única entrada. |
 | CA-F05-05 | R13 | Só o dono do evento consegue fazer check-in nele, inclusive por chamada direta à API. |
 
@@ -201,7 +207,7 @@ Um por aresta do grafo.
 
 | ID | Regras | Critério |
 |---|---|---|
-| XF-F01-F02 | R13 | Com as contas da seed, o evento criado por A pertence a A: B autenticado, participante e visitante não recebem dados dele. |
+| XF-F01-F02 | R13 | Com as contas da seed, o evento criado por A pertence a A: na área de organizador, B, participante e visitante não recebem dados dele (a vitrine continua mostrando os publicados a todos). |
 | XF-F01-F03 | R06, R09 | O participante recém-cadastrado compra e vê o ingresso em "Meus ingressos"; outro participante não o vê. |
 | XF-F02-F03 | R02, R03 | Evento publicado em F02 aceita compra em F03, rascunho não aceita; a edição de preço vale só para compras seguintes e a lotação respeita as vagas ocupadas. |
 | XF-F02-F04 | R02 | Evento publicado na página de gestão aparece em `GET /api/partner/events` com `priceCents` e `availableSeats` corretos; rascunho não aparece. |
