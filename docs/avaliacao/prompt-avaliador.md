@@ -24,4 +24,4 @@ Regras:
 6. Não altere código, contrato, spec, PRD nem relatórios antigos. Não faça commit.
 7. Ao terminar, derrube o que subiu e não toque em containers de outros projetos.
 
-O relatório, em português, tem: data, commit, ferramenta, modelo, tabela `Item | Veredito (APROVADO/REPROVADO) | Evidência`, saídas relevantes, defeitos fora do contrato e veredito final. O veredito final só é `APROVADO` se todos os itens forem.
+O relatório é público: não inclua caminhos absolutos com nome de usuário. Em português, tem: data, commit, ferramenta, modelo, tabela `Item | Veredito (APROVADO/REPROVADO) | Evidência`, saídas relevantes, defeitos fora do contrato e veredito final. O veredito final só é `APROVADO` se todos os itens forem.
