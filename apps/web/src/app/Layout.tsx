@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router';
 import { useSession } from './session-context';
 
 function AccountMenu() {
   const { loading, user, signOut } = useSession();
   const navigate = useNavigate();
+  const [failed, setFailed] = useState(false);
 
   if (loading) return null;
   if (!user) {
@@ -13,20 +15,19 @@ function AccountMenu() {
       </>
     );
   }
+  async function leave() {
+    setFailed(false);
+    setFailed(!(await signOut(() => void navigate('/'))));
+  }
+
   return (
     <>
       {user.role === 'organizer' && <Link to="/organizador/eventos">Meus eventos</Link>}
       <span> {user.name} </span>
-      <button
-        type="button"
-        onClick={() => {
-          // Sai da rota protegida antes de encerrar a sessão, para a guarda não guardar o destino.
-          void navigate('/');
-          void signOut();
-        }}
-      >
+      <button type="button" onClick={() => void leave()}>
         Sair
       </button>
+      {failed && <p role="alert">Não foi possível sair. Tente novamente.</p>}
     </>
   );
 }

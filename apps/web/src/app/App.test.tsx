@@ -53,6 +53,22 @@ describe('logout em rota protegida', () => {
   });
 });
 
+describe('falha no logout', () => {
+  it('mantém a sessão na tela e mostra a mensagem de erro', async () => {
+    const actions = userEvent.setup();
+    renderApp('/organizador/eventos', {
+      [me]: success(user('organizer')),
+      '/api/auth/logout': failure(500, 'Erro interno'),
+    });
+
+    await actions.click(await screen.findByRole('button', { name: 'Sair' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Não foi possível sair');
+    expect(screen.getByText('Fulano')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Meus eventos' })).toBeTruthy();
+  });
+});
+
 describe('cadastro e login', () => {
   it('mostra todos os erros devolvidos pela API', async () => {
     const actions = userEvent.setup();

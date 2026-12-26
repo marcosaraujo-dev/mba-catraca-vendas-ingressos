@@ -12,7 +12,8 @@ export interface Session {
   loading: boolean;
   user: User | null;
   signIn: (user: User) => void;
-  signOut: () => Promise<void>;
+  /** Só quando o servidor encerra a sessão chama `leave` e limpa o usuário. Devolve se saiu. */
+  signOut: (leave: () => void) => Promise<boolean>;
 }
 
 export const SessionContext = createContext<Session | null>(null);
