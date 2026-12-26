@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const RULES = Array.from({ length: 13 }, (_, i) => `R${String(i + 1).padStart(2, '0')}`);
 const ACTIVE = ['em_andamento', 'concluida'];
+const STATUSES = ['pendente', ...ACTIVE];
 
 /** Linhas de tabela Markdown como listas de células (sem cabeçalho separador). */
 function tableRows(markdown) {
@@ -86,6 +87,13 @@ function checkMapping(criteria, features, contracts) {
   );
 }
 
+// Um status digitado errado desligaria a cobrança do mapeamento.
+function checkStatuses(features) {
+  return features
+    .filter((feature) => !STATUSES.includes(feature.status))
+    .map((f) => `${f.id}: status desconhecido no state.json: ${f.status} (válidos: ${STATUSES.join(', ')}).`);
+}
+
 function checkReports(features, fileExists) {
   return features.flatMap((feature) =>
     [feature.relatorio, feature.relatorios]
@@ -108,6 +116,7 @@ export function checkTraceability({ prd, state, contracts, fileExists }) {
   const features = state.features ?? [];
   if (features.length === 0) return ['state.json não lista nenhuma feature.'];
   return [
+    ...checkStatuses(features),
     ...checkRules(criteria),
     ...checkEdges(prd, criteria),
     ...checkMapping(criteria, features, contracts),

@@ -83,3 +83,12 @@ test('falha quando um relatório citado não existe', () => {
   input.state.features[0].relatorio = 'docs/avaliacao/x.md';
   expectFailure({ ...input, fileExists: () => false }, /docs\/avaliacao\/x\.md/);
 });
+
+test('falha com status desconhecido no state.json', () => {
+  for (const status of ['em andamento', undefined]) {
+    const input = base();
+    input.state.features[0].status = status;
+    input.contracts = {};
+    expectFailure(input, /F01: status desconhecido/);
+  }
+});
