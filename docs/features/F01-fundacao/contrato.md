@@ -27,7 +27,7 @@ Docker com Compose v2, Git, Node.js LTS. Clone limpo do commit avaliado em pasta
 
 | Critério | Itens |
 |---|---|
-| CA-F01-01 | C01, C13 |
+| CA-F01-01 | C01, C02, C13 |
 | CA-F01-02 | C03, C04 |
 | CA-F01-03 | C05, C06, C14 |
 | CA-F01-04 | C07, C08 |
