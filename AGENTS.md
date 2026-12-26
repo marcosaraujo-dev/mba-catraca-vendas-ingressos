@@ -1,0 +1,71 @@
+# AGENTS.md — Catraca
+
+Venda de ingressos para eventos pequenos. TypeScript: Fastify, Drizzle e PostgreSQL na API; React e Vite na web.
+
+## Comandos
+
+No host só são necessários Docker (Compose v2), Git e Node.js LTS. **Não rode `npm install` no host.**
+
+| Ação | Comando |
+|---|---|
+| Subir o produto (`http://localhost:8080`) | `npm run up` |
+| Derrubar (preserva o banco) | `npm run down` |
+| Gates: lint, tipos, testes e rastreabilidade | `npm run gates` (ou `npm test`) |
+| Construir as imagens | `npm run build` |
+
+`CATRACA_PROJECT` (padrão `catraca`) e `CATRACA_PORT` (padrão `8080`) trocam o projeto Compose e a porta.
+
+Os scripts `check:*` do `package.json` são os passos executados **dentro** do container dos gates.
+
+### Dependências e migrations (dentro de container)
+
+No Git Bash, prefixe com `MSYS_NO_PATHCONV=1` e troque `${PWD}` por `$(pwd -W)`.
+
+```sh
+# Atualizar o package-lock.json depois de editar um package.json
+docker run --rm -v "${PWD}:/app" -w /app node:24.24.0-slim npm install --package-lock-only
+
+# Gerar a migration depois de editar apps/api/src/db/schema.ts
+docker compose -f compose.gates.yaml run --rm --build --no-deps -v "${PWD}/apps/api/src/db:/app/apps/api/src/db" gates npm run db:generate -w apps/api
+```
+
+No Linux, acrescente `--user "$(id -u):$(id -g)"` para os arquivos gerados não ficarem como `root`.
+
+## Mapa dos artefatos
+
+| Artefato | Onde |
+|---|---|
+| Brief | `desafio/desafio.md` |
+| PRD (features, waves, critérios) | `docs/PRD.md` |
+| Arquitetura compartilhada | `docs/arquitetura.md` |
+| Spec, plano e contrato por feature | `docs/features/<feature>/` |
+| Prompt do avaliador e relatórios | `docs/avaliacao/` |
+| Estado do projeto | `state.json` |
+| API | `apps/api/src/` |
+| Web | `apps/web/src/` |
+| Scripts de ambiente e rastreabilidade | `scripts/` |
+
+## Como trabalhar
+
+1. Ler `docs/arquitetura.md` e a spec, o plano e o contrato da feature.
+2. Implementar com testes. `npm run gates` precisa passar com zero warnings.
+3. A feature é avaliada por um agente que não a implementou (`docs/avaliacao/prompt-avaliador.md`).
+
+### API
+
+- Módulo novo: `apps/api/src/modules/<nome>/` com `routes`, `service` e `repository`; registre-o em `modules/index.ts`.
+- Camadas: `routes` valida com Zod (`parseInput`) e responde (`sendResult`); `service` devolve `Result<T>`; só o `repository` usa Drizzle.
+- Guardas: `{ preHandler: requireParticipant }` ou `requireOrganizer`; o usuário vem de `currentUser(request)`, nunca do corpo.
+- Cada módulo tem escopo próprio no Fastify: a API de parceiros pode definir seu `setErrorHandler` para responder sem envelope.
+- Migration aplicada não é editada. Features em paralelo: quem integrar depois apaga a própria migration e gera de novo.
+
+### Testes
+
+- Integração: `createTestApp()` de `apps/api/src/test/helpers.ts`, com `reset()` e `loginAs(email)`, sobre PostgreSQL real.
+- Web: `renderApp(rota, respostas)` de `apps/web/src/test/render-app.tsx`.
+
+## Convenções
+
+- Comentários, mensagens e commits em português, com acentos; arquivos com LF.
+- Sem `any`; dependências apenas gratuitas e com versão fixada.
+- Nunca registrar em log senha, token ou chave.
