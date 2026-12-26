@@ -1,0 +1,21 @@
+import { fileURLToPath } from 'node:url';
+
+export interface Config {
+  databaseUrl: string;
+  host: string;
+  port: number;
+  /** Pasta do build da web servida como arquivos estáticos. */
+  webDist: string;
+}
+
+const DEFAULT_PORT = 8080;
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  if (!env.DATABASE_URL) throw new Error('A variável DATABASE_URL é obrigatória.');
+  return {
+    databaseUrl: env.DATABASE_URL,
+    host: env.HOST ?? '0.0.0.0',
+    port: Number(env.PORT ?? DEFAULT_PORT),
+    webDist: env.WEB_DIST ?? fileURLToPath(new URL('../../../web/dist', import.meta.url)),
+  };
+}
