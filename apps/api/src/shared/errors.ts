@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
 import type { z } from 'zod';
+import { InvalidCharacterError } from './input-guard.js';
 import type { AppError, ErrorKind, Result } from './result.js';
 
 const STATUS_BY_KIND: Record<ErrorKind, number> = {
@@ -45,6 +46,9 @@ export function handleError(error: unknown, request: FastifyRequest, reply: Fast
   const { statusCode, code } = (error ?? {}) as { statusCode?: number; code?: string };
   if (code === 'FST_ERR_CTP_INVALID_JSON_BODY' || error instanceof SyntaxError) {
     return sendErrors(reply, 422, [{ code: 'INVALID_BODY', message: 'Corpo da requisição não é um JSON válido.' }]);
+  }
+  if (error instanceof InvalidCharacterError) {
+    return sendErrors(reply, 422, [{ field: error.field, code: error.code, message: error.message }]);
   }
   if (statusCode !== undefined && statusCode >= 400 && statusCode < 500) {
     return sendErrors(reply, statusCode, [{ code: 'BAD_REQUEST', message: 'Requisição inválida.' }]);

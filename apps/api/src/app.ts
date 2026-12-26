@@ -6,6 +6,7 @@ import type { Db } from './db/client.js';
 import { SESSION_COOKIE } from './modules/auth/auth.routes.js';
 import { createServices, modules } from './modules/index.js';
 import { handleError, sendErrors } from './shared/errors.js';
+import { rejectNulBytes } from './shared/input-guard.js';
 
 export interface AppOptions {
   db: Db;
@@ -49,6 +50,8 @@ export async function buildApp({ db, webDist, logger = false }: AppOptions): Pro
     const token = request.cookies[SESSION_COOKIE];
     if (token && isApiUrl(request.url)) request.user = await services.auth.authenticate(token);
   });
+
+  app.addHook('preValidation', rejectNulBytes);
 
   for (const register of modules) {
     await app.register((scope, _options, done) => {
