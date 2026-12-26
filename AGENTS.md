@@ -39,7 +39,8 @@ No Linux, acrescente `--user "$(id -u):$(id -g)"` para os arquivos gerados não 
 | PRD (features, waves, critérios) | `docs/PRD.md` |
 | Arquitetura compartilhada | `docs/arquitetura.md` |
 | Spec, plano e contrato por feature | `docs/features/<feature>/` |
-| Prompt do avaliador e relatórios | `docs/avaliacao/` |
+| Prompt do avaliador | `docs/avaliacao/` |
+| Relatórios de avaliação | `docs/features/<feature>/avaliacoes/` |
 | Estado do projeto | `state.json` |
 | API | `apps/api/src/` |
 | Web | `apps/web/src/` |

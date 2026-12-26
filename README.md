@@ -28,7 +28,7 @@ Participantes também podem criar a própria conta em `/cadastro`.
 
 - [PRD](docs/PRD.md) e [arquitetura](docs/arquitetura.md)
 - [Spec, plano e contrato por feature](docs/features/)
-- [Avaliação](docs/avaliacao/)
+- [Prompt do avaliador](docs/avaliacao/); os relatórios ficam em `docs/features/<feature>/avaliacoes/`
 - [Estado do projeto](state.json)
 - [Guia para agentes](AGENTS.md)
 
