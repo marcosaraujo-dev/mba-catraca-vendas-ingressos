@@ -17,7 +17,14 @@ function AccountMenu() {
     <>
       {user.role === 'organizer' && <Link to="/organizador/eventos">Meus eventos</Link>}
       <span> {user.name} </span>
-      <button type="button" onClick={() => void signOut().then(() => navigate('/'))}>
+      <button
+        type="button"
+        onClick={() => {
+          // Sai da rota protegida antes de encerrar a sessão, para a guarda não guardar o destino.
+          void navigate('/');
+          void signOut();
+        }}
+      >
         Sair
       </button>
     </>

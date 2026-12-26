@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 FROM node:24.24.0-slim AS base
 WORKDIR /app
 COPY package.json package-lock.json ./

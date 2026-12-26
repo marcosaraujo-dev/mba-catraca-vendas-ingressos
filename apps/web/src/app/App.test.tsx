@@ -33,6 +33,26 @@ describe('área do organizador', () => {
   });
 });
 
+describe('logout em rota protegida', () => {
+  it('vai para a vitrine, sem levar o próximo usuário para a rota anterior', async () => {
+    const actions = userEvent.setup();
+    renderApp('/organizador/eventos', {
+      [me]: success(user('organizer')),
+      '/api/auth/logout': success(null),
+      '/api/auth/login': success(user('participant')),
+    });
+
+    await actions.click(await screen.findByRole('button', { name: 'Sair' }));
+
+    expect(await heading('Eventos')).toBeTruthy();
+    await actions.click(await screen.findByRole('link', { name: 'Entrar' }));
+    await actions.type(screen.getByLabelText('E-mail'), 'p@teste.dev');
+    await actions.type(screen.getByLabelText('Senha'), 'segredo1');
+    await actions.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await heading('Eventos')).toBeTruthy();
+  });
+});
+
 describe('cadastro e login', () => {
   it('mostra todos os erros devolvidos pela API', async () => {
     const actions = userEvent.setup();
