@@ -1,0 +1,13 @@
+{
+  "projeto": "catraca",
+  "atualizadoEm": "2026-12-26",
+  "features": [
+    { "id": "F01", "nome": "Fundação", "status": "em_andamento", "relatorio": null, "pr": null },
+    { "id": "F02", "nome": "Eventos, vitrine e gestão", "status": "pendente", "relatorio": null, "pr": null },
+    { "id": "F03", "nome": "Compra, gateway e Meus ingressos", "status": "pendente", "relatorio": null, "pr": null },
+    { "id": "F04", "nome": "API de parceiros", "status": "pendente", "relatorio": null, "pr": null },
+    { "id": "F05", "nome": "Check-in", "status": "pendente", "relatorio": null, "pr": null },
+    { "id": "F06", "nome": "Cancelamento", "status": "pendente", "relatorio": null, "pr": null },
+    { "id": "F07", "nome": "Painel", "status": "pendente", "relatorio": null, "pr": null }
+  ]
+}
