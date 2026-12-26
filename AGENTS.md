@@ -69,4 +69,4 @@ No Linux, acrescente `--user "$(id -u):$(id -g)"` para os arquivos gerados não 
 
 - Comentários, mensagens e commits em português, com acentos; arquivos com LF.
 - Sem `any`; dependências apenas gratuitas e com versão fixada.
-- Nunca registrar em log senha, token ou chave.
+- Nunca registrar em log senha, token ou chave. Erros vão para o log só nas chaves `err` ou `error`, onde são sanitizados.

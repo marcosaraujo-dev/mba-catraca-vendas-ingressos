@@ -61,4 +61,18 @@ describe('log de falha do banco', () => {
     expect(log).toContain('invalid input syntax for type integer');
     expect(log).not.toContain('segredo@teste.dev');
   });
+
+  it('não repete a mensagem original em `msg` quando o log não traz texto', async () => {
+    const error: unknown = await ctx.db
+      .execute(sql`select ${'segredo@teste.dev'}::integer`)
+      .catch((reason: unknown) => reason);
+
+    ctx.app.log.error({ err: error });
+    ctx.app.log.child({ modulo: 'teste' }).error({ error });
+
+    const log = errorLog();
+    expect(log).toContain('22P02');
+    expect(log).not.toContain('segredo@teste.dev');
+    expect(log).not.toContain('params');
+  });
 });

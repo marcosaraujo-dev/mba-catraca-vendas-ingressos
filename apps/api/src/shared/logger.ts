@@ -12,12 +12,13 @@ export const loggerOptions: LoggerOptions = {
   redact: ['req.headers.authorization', 'req.headers.cookie', 'req.headers["x-api-key"]'],
   serializers: { err: sanitizeError, error: sanitizeError },
   hooks: {
-    // `log.error(erro)` usaria a mensagem original como `msg`.
+    // Sem texto, o Pino copia para `msg` a mensagem original do erro, antes do serializer.
     logMethod(args, method) {
-      const [first, ...rest] = args as unknown[];
-      if (!(first instanceof Error)) return method.apply(this, args);
-      const { message } = sanitizeError(first);
-      return method.apply(this, [{ err: first }, ...(rest.length > 0 ? rest : [message])] as unknown as typeof args);
+      const [first, msg, ...rest] = args as unknown[];
+      const error = first instanceof Error ? first : (first as { err?: unknown } | null)?.err;
+      if (!(error instanceof Error) || msg !== undefined) return method.apply(this, args);
+      const context = first instanceof Error ? { err: first } : first;
+      return method.apply(this, [context, sanitizeError(error).message, ...rest] as unknown as typeof args);
     },
   },
 };
