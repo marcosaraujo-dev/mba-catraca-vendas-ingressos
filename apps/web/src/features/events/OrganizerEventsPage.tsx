@@ -1,0 +1,8 @@
+export function OrganizerEventsPage() {
+  return (
+    <>
+      <h1>Meus eventos</h1>
+      <p>Você ainda não tem eventos.</p>
+    </>
+  );
+}
