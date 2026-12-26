@@ -1,0 +1,61 @@
+import fastifyCookie from '@fastify/cookie';
+import fastifyStatic from '@fastify/static';
+import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import { existsSync } from 'node:fs';
+import type { Db } from './db/client.js';
+import { SESSION_COOKIE } from './modules/auth/auth.routes.js';
+import { createServices, modules } from './modules/index.js';
+import { handleError, sendErrors } from './shared/errors.js';
+
+export interface AppOptions {
+  db: Db;
+  webDist?: string;
+  logger?: FastifyServerOptions['logger'];
+}
+
+const isApiUrl = (url: string) => /^\/api(\/|\?|$)/.test(url);
+
+/** Corpo JSON vazio é tratado como ausente, para a validação listar todos os campos. */
+function acceptEmptyJson(app: FastifyInstance) {
+  const parseJson = app.getDefaultJsonParser('error', 'error');
+  app.removeContentTypeParser('application/json');
+  app.addContentTypeParser('application/json', { parseAs: 'string' }, (request, body: string, done) => {
+    if (body.length === 0) done(null, undefined);
+    else void parseJson(request, body, done);
+  });
+}
+
+/** Serve o build da web, com fallback para `index.html` fora de `/api`. */
+async function registerWeb(app: FastifyInstance, webDist: string | undefined) {
+  const hasWeb = webDist !== undefined && existsSync(webDist);
+  if (hasWeb) await app.register(fastifyStatic, { root: webDist });
+
+  app.setNotFoundHandler((request, reply) => {
+    if (hasWeb && request.method === 'GET' && !isApiUrl(request.url)) return reply.sendFile('index.html');
+    return sendErrors(reply, 404, [{ code: 'NOT_FOUND', message: 'Recurso não encontrado.' }]);
+  });
+}
+
+export async function buildApp({ db, webDist, logger = false }: AppOptions): Promise<FastifyInstance> {
+  const app = Fastify({ logger });
+  const services = createServices(db);
+
+  app.setErrorHandler(handleError);
+  acceptEmptyJson(app);
+  await app.register(fastifyCookie);
+
+  app.decorateRequest('user', null);
+  app.addHook('onRequest', async (request) => {
+    const token = request.cookies[SESSION_COOKIE];
+    if (token && isApiUrl(request.url)) request.user = await services.auth.authenticate(token);
+  });
+
+  for (const register of modules) {
+    await app.register((scope, _options, done) => {
+      register(scope, services);
+      done();
+    });
+  }
+  await registerWeb(app, webDist);
+  return app;
+}
