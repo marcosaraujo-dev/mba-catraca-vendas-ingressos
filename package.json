@@ -1,0 +1,28 @@
+{
+  "name": "catraca",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/api", "apps/web"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "up": "node scripts/up.mjs",
+    "down": "node scripts/down.mjs",
+    "gates": "node scripts/gates.mjs",
+    "test": "node scripts/gates.mjs",
+    "build": "docker compose -f compose.yaml build",
+    "check": "npm run check:lint && npm run check:types && npm run check:test && npm run check:trace",
+    "check:lint": "eslint . --max-warnings 0",
+    "check:types": "npm run typecheck --workspaces",
+    "check:test": "npm run test --workspaces && node --test scripts/traceability.test.mjs",
+    "check:trace": "node scripts/traceability.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  }
+}

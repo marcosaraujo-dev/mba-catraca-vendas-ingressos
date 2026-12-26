@@ -1,0 +1,8 @@
+export function ShowcasePage() {
+  return (
+    <>
+      <h1>Eventos</h1>
+      <p>Nenhum evento à venda no momento.</p>
+    </>
+  );
+}

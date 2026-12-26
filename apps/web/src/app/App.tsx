@@ -1,0 +1,31 @@
+import { Route, Routes } from 'react-router';
+import { LoginPage } from '../features/auth/LoginPage';
+import { SignupPage } from '../features/auth/SignupPage';
+import { OrganizerEventsPage } from '../features/events/OrganizerEventsPage';
+import { ShowcasePage } from '../features/events/ShowcasePage';
+import { Layout } from './Layout';
+import { RequireRole } from './RequireRole';
+import { SessionProvider } from './SessionProvider';
+
+export function App() {
+  return (
+    <SessionProvider>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<ShowcasePage />} />
+          <Route path="cadastro" element={<SignupPage />} />
+          <Route path="entrar" element={<LoginPage />} />
+          <Route
+            path="organizador/eventos"
+            element={
+              <RequireRole role="organizer">
+                <OrganizerEventsPage />
+              </RequireRole>
+            }
+          />
+          <Route path="*" element={<h1>Página não encontrada</h1>} />
+        </Route>
+      </Routes>
+    </SessionProvider>
+  );
+}
