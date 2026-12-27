@@ -11,14 +11,19 @@ export interface NewUser {
   role: Role;
 }
 
+export interface NewSession {
+  tokenHash: string;
+  expiresAt: Date;
+}
+
 export interface Credentials {
   user: SessionUser;
   passwordHash: string;
 }
 
 export interface AuthRepository {
-  /** Devolve `null` quando o e-mail já existe. */
-  insertUser(user: NewUser): Promise<SessionUser | null>;
+  /** Grava conta e sessão na mesma transação. Devolve `null` quando o e-mail já existe. */
+  insertUserWithSession(user: NewUser, session: NewSession): Promise<SessionUser | null>;
   findCredentials(email: string): Promise<Credentials | null>;
   insertSession(tokenHash: string, userId: string, expiresAt: Date): Promise<void>;
   findSessionUser(tokenHash: string, now: Date): Promise<SessionUser | null>;
@@ -29,13 +34,17 @@ const publicColumns = { id: users.id, name: users.name, email: users.email, role
 
 export function createAuthRepository(db: Db): AuthRepository {
   return {
-    async insertUser(user) {
-      const [row] = await db
-        .insert(users)
-        .values(user)
-        .onConflictDoNothing({ target: users.email })
-        .returning(publicColumns);
-      return row ?? null;
+    insertUserWithSession(user, session) {
+      return db.transaction(async (tx) => {
+        const [row] = await tx
+          .insert(users)
+          .values(user)
+          .onConflictDoNothing({ target: users.email })
+          .returning(publicColumns);
+        if (!row) return null;
+        await tx.insert(sessions).values({ ...session, userId: row.id });
+        return row;
+      });
     },
 
     async findCredentials(email) {

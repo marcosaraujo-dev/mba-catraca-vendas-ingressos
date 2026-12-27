@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { seed, SEED_ACCOUNTS } from '../../db/seed.js';
 import { sessions, users } from '../../db/schema.js';
@@ -86,6 +86,34 @@ describe('cadastro', () => {
 
     expect(response.statusCode).toBe(409);
     expect(response.json<Body>().errors?.[0]).toMatchObject({ field: 'email', code: 'EMAIL_DUPLICATE' });
+  });
+});
+
+describe('cadastro atômico (P01)', () => {
+  it('não deixa a conta criada quando a sessão falha, e a repetição funciona', async () => {
+    await ctx.db.execute(sql`alter table sessions rename to sessions_off`);
+    try {
+      expect((await signup(newAccount)).statusCode).toBe(500);
+      expect(await ctx.db.select().from(users)).toHaveLength(SEED_ACCOUNTS.length);
+    } finally {
+      await ctx.db.execute(sql`alter table sessions_off rename to sessions`);
+    }
+
+    expect((await signup(newAccount)).statusCode).toBe(201);
+  });
+});
+
+describe('tamanho do e-mail (P02)', () => {
+  it('rejeita com 422 acima de 254 caracteres', async () => {
+    for (const length of [255, 5000]) {
+      const email = `${'a'.repeat(length - '@teste.dev'.length)}@teste.dev`;
+
+      const response = await signup({ ...newAccount, email });
+
+      expect(response.statusCode).toBe(422);
+      expect(response.json<Body>().errors).toHaveLength(1);
+      expect(response.json<Body>().errors?.[0]?.field).toBe('email');
+    }
   });
 });
 

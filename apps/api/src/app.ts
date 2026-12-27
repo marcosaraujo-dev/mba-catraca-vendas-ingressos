@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import type { Db } from './db/client.js';
 import { SESSION_COOKIE } from './modules/auth/auth.routes.js';
 import { createServices, modules } from './modules/index.js';
-import { handleError, sendErrors } from './shared/errors.js';
+import { handleError, NOT_FOUND_ERROR, sendErrors } from './shared/errors.js';
 import { rejectNulBytes } from './shared/input-guard.js';
 
 export interface AppOptions {
@@ -14,7 +14,16 @@ export interface AppOptions {
   logger?: FastifyServerOptions['logger'];
 }
 
+// O padrão (100) responde 414 fora do contrato; o Node já limita a URL a 16 KiB.
+const MAX_PARAM_LENGTH = 16 * 1024;
+
 const isApiUrl = (url: string) => /^\/api(\/|\?|$)/.test(url);
+
+/** Erros anteriores ao roteamento: URL mal codificada responde o mesmo 404, no envelope. */
+const frameworkErrors: NonNullable<FastifyServerOptions['frameworkErrors']> = (error, request, reply) => {
+  if (error.code === 'FST_ERR_BAD_URL') void sendErrors(reply, 404, [NOT_FOUND_ERROR]);
+  else void handleError(error, request, reply);
+};
 
 /** Corpo JSON vazio é tratado como ausente, para a validação listar todos os campos. */
 function acceptEmptyJson(app: FastifyInstance) {
@@ -33,12 +42,13 @@ async function registerWeb(app: FastifyInstance, webDist: string | undefined) {
 
   app.setNotFoundHandler((request, reply) => {
     if (hasWeb && request.method === 'GET' && !isApiUrl(request.url)) return reply.sendFile('index.html');
-    return sendErrors(reply, 404, [{ code: 'NOT_FOUND', message: 'Recurso não encontrado.' }]);
+    return sendErrors(reply, 404, [NOT_FOUND_ERROR]);
   });
 }
 
 export async function buildApp({ db, webDist, logger = false }: AppOptions): Promise<FastifyInstance> {
-  const app = Fastify({ logger });
+  const routerOptions = { maxParamLength: MAX_PARAM_LENGTH };
+  const app = Fastify({ logger, routerOptions, frameworkErrors });
   const services = createServices(db);
 
   app.setErrorHandler(handleError);

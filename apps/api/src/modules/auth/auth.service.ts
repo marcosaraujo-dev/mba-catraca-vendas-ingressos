@@ -28,26 +28,34 @@ export function createAuthService(repository: AuthRepository): AuthService {
   // Hash descartável: e-mail inexistente custa o mesmo que senha errada.
   const dummyHash = hashPassword(randomBytes(TOKEN_BYTES).toString('hex'));
 
-  async function openSession(user: SessionUser): Promise<OpenSession> {
+  /** Token novo e o registro que vai para o banco. */
+  function newSession() {
     const token = randomBytes(TOKEN_BYTES).toString('base64url');
     const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
-    await repository.insertSession(hashToken(token), user.id, expiresAt);
+    return { token, record: { tokenHash: hashToken(token), expiresAt } };
+  }
+
+  async function openSession(user: SessionUser): Promise<OpenSession> {
+    const { token, record } = newSession();
+    await repository.insertSession(record.tokenHash, user.id, record.expiresAt);
     return { user, token };
   }
 
   return {
     async signup({ name, email, password }) {
-      const user = await repository.insertUser({
+      const account = {
         id: newId('usr'),
         name,
         email,
         passwordHash: await hashPassword(password),
-        role: 'participant',
-      });
+        role: 'participant' as const,
+      };
+      const { token, record } = newSession();
+      const user = await repository.insertUserWithSession(account, record);
       if (!user) {
         return fail('conflict', [{ field: 'email', code: 'EMAIL_DUPLICATE', message: 'E-mail já cadastrado.' }]);
       }
-      return ok(await openSession(user));
+      return ok({ user, token });
     },
 
     async login({ email, password }) {

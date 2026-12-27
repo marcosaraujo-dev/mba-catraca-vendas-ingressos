@@ -3,6 +3,8 @@ import { z } from 'zod';
 const MIN_PASSWORD = 6;
 const MAX_PASSWORD = 200;
 const MAX_NAME = 120;
+/** Maior endereço aceito pelo SMTP; acima disso o índice único do banco também falha. */
+const MAX_EMAIL = 254;
 
 const requiredText = (message: string) => z.string({ error: message });
 
@@ -14,7 +16,9 @@ export const signupSchema = z.object({
     .trim()
     .min(1, 'O nome é obrigatório.')
     .max(MAX_NAME, `O nome deve ter no máximo ${MAX_NAME} caracteres.`),
-  email: email.pipe(z.email('Informe um e-mail válido.')),
+  email: email
+    .pipe(z.string().max(MAX_EMAIL, `O e-mail deve ter no máximo ${MAX_EMAIL} caracteres.`))
+    .pipe(z.email('Informe um e-mail válido.')),
   password: requiredText('A senha é obrigatória.')
     .min(MIN_PASSWORD, `A senha deve ter no mínimo ${MIN_PASSWORD} caracteres.`)
     .max(MAX_PASSWORD, `A senha deve ter no máximo ${MAX_PASSWORD} caracteres.`),
