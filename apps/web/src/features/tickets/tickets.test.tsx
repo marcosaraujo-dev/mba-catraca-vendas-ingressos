@@ -75,6 +75,22 @@ describe('compra na vitrine', () => {
     expect(sent).toBe(JSON.stringify({ cardNumber: '4000000000000001' }));
   });
 
+  it('esconde a mensagem de compra depois que o participante sai', async () => {
+    renderApp('/', {
+      ...participant,
+      '/api/events': showcase(2),
+      [purchases]: success({ ticketId: 'tkt_1', code: 'ABCD1234', status: 'pending' }, 201),
+      'POST /api/auth/logout': success(null),
+    });
+    await fillAndBuy();
+    await screen.findByRole('status');
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Sair' }));
+
+    expect(await screen.findByRole('link', { name: 'Entrar para comprar' })).toBeTruthy();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
   it('em página desatualizada, mostra esgotado uma vez e recarrega a vitrine', async () => {
     const routes: Record<string, FakeResponse> = {
       ...participant,

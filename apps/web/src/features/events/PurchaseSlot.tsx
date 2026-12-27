@@ -77,7 +77,7 @@ export function PurchaseSlot(props: PurchaseSlotProps) {
 
   return (
     <div data-slot="purchase" data-event-id={event.id}>
-      {purchase.purchased && (
+      {purchase.purchased && user?.role === 'participant' && (
         <p role="status">
           Compra registrada. Acompanhe em <Link to="/meus-ingressos">Meus ingressos</Link>.
         </p>
