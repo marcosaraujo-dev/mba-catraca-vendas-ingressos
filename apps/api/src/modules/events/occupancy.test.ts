@@ -1,15 +1,13 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { eq } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { tickets } from '../../db/schema.js';
 import { createTestApp, type TestApp } from '../../test/helpers.js';
-import type { EventDto } from './events.service.js';
-
-const OCCUPIED = 3;
-
-// Simula a contagem que a F03 vai implementar, para provar que edição e vitrine a usam.
-vi.mock('./occupancy.repository.js', () => ({
-  countOccupiedSeats: (_executor: unknown, ids: string[]) => Promise.resolve(new Map(ids.map((id) => [id, OCCUPIED]))),
-}));
+import { eventPayload, salesDriver } from '../../test/sales.js';
+import type { TicketStatus } from '../tickets/tickets.types.js';
+import { countOccupiedSeats } from './occupancy.repository.js';
 
 let ctx: TestApp;
+const { createEvent, bought, availableSeats } = salesDriver(() => ctx);
 
 beforeAll(async () => {
   ctx = await createTestApp();
@@ -17,30 +15,31 @@ beforeAll(async () => {
 });
 afterAll(() => ctx.close());
 
-const event = {
-  name: 'Show',
-  venue: 'Bar',
-  startsAt: '2030-01-01T20:00:00-03:00',
-  capacity: 5,
-  priceCents: 100,
-};
+const STATUSES: TicketStatus[] = ['pending', 'confirmed', 'declined', 'cancelled', 'refunded'];
 
 describe('vagas ocupadas', () => {
-  it('limitam a redução da lotação e descontam as vagas da vitrine', async () => {
+  it('conta só pendentes e confirmados, limita a redução da lotação e desconta da vitrine', async () => {
+    const eventId = await createEvent();
+    const empty = await createEvent();
+    const participant = await ctx.loginAs('participante@catraca.dev');
+    for (const status of STATUSES) {
+      const { ticketId } = await bought(eventId, participant);
+      await ctx.db.update(tickets).set({ status }).where(eq(tickets.id, ticketId));
+    }
     const headers = await ctx.loginAs('organizador.a@catraca.dev');
-    const base = '/api/organizer/events';
-    const created = await ctx.app.inject({ method: 'POST', url: base, headers, payload: event });
-    const url = `${base}/${created.json<{ data: EventDto }>().data.id}`;
+    const url = `/api/organizer/events/${eventId}`;
     const update = (capacity: number) =>
-      ctx.app.inject({ method: 'PUT', url, headers, payload: { ...event, capacity } });
+      ctx.app.inject({ method: 'PUT', url, headers, payload: { ...eventPayload, capacity } });
 
-    const below = await update(OCCUPIED - 1);
+    expect(await countOccupiedSeats(ctx.db, [eventId, empty])).toEqual(new Map([[eventId, 2]]));
+    const below = await update(1);
     expect(below.statusCode).toBe(422);
     expect(below.json<{ errors: { field: string }[] }>().errors[0]?.field).toBe('capacity');
 
-    expect((await update(OCCUPIED)).statusCode).toBe(200);
-    await ctx.app.inject({ method: 'POST', url: `${url}/publish`, headers });
-    const list = await ctx.app.inject({ method: 'GET', url: '/api/events' });
-    expect(list.json<{ data: { availableSeats: number }[] }>().data[0]?.availableSeats).toBe(0);
+    expect((await update(2)).statusCode).toBe(200);
+    expect(await availableSeats(eventId)).toBe(0);
+    expect((await update(4)).statusCode).toBe(200);
+    expect(await availableSeats(eventId)).toBe(2);
+    expect(await availableSeats(empty)).toBe(eventPayload.capacity);
   });
 });
