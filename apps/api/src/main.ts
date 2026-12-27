@@ -19,7 +19,8 @@ try {
   process.exit(1);
 }
 
-const app = await buildApp({ db, webDist: config.webDist, logger: loggerOptions });
+const { webDist, partnerApiKey } = config;
+const app = await buildApp({ db, webDist, partnerApiKey, logger: loggerOptions });
 
 const gateway = createGatewayProcessor(createTicketsRepository(db), app.log);
 

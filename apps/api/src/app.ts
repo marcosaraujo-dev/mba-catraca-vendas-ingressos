@@ -5,12 +5,15 @@ import { existsSync } from 'node:fs';
 import type { Db } from './db/client.js';
 import { SESSION_COOKIE } from './modules/auth/auth.routes.js';
 import { createServices, modules } from './modules/index.js';
+import { DEFAULT_PARTNER_API_KEY } from './shared/config.js';
 import { handleError, NOT_FOUND_ERROR, sendErrors } from './shared/errors.js';
 import { rejectNulBytes } from './shared/input-guard.js';
 
 export interface AppOptions {
   db: Db;
   webDist?: string;
+  /** Chave da API de parceiros; sem ela (ou vazia), vale a padrão. */
+  partnerApiKey?: string;
   logger?: FastifyServerOptions['logger'];
 }
 
@@ -46,12 +49,14 @@ async function registerWeb(app: FastifyInstance, webDist: string | undefined) {
   });
 }
 
-export async function buildApp({ db, webDist, logger = false }: AppOptions): Promise<FastifyInstance> {
+export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
+  const { db, webDist, partnerApiKey, logger = false } = options;
   const routerOptions = { maxParamLength: MAX_PARAM_LENGTH };
   const app = Fastify({ logger, routerOptions, frameworkErrors });
   const services = createServices(db);
 
   app.setErrorHandler(handleError);
+  app.decorate('partnerApiKey', partnerApiKey || DEFAULT_PARTNER_API_KEY);
   acceptEmptyJson(app);
   await app.register(fastifyCookie);
 

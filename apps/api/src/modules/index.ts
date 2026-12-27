@@ -7,6 +7,7 @@ import { createEventsRepository } from './events/events.repository.js';
 import { registerEventRoutes } from './events/events.routes.js';
 import { createEventsService, type EventsService } from './events/events.service.js';
 import { registerHealthRoutes } from './health/health.routes.js';
+import { registerPartnerRoutes } from './partner/partner.routes.js';
 import { createTicketsRepository } from './tickets/tickets.repository.js';
 import { registerTicketRoutes } from './tickets/tickets.routes.js';
 import { createTicketsService, type TicketsService } from './tickets/tickets.service.js';
@@ -38,4 +39,5 @@ export const modules: AppModule[] = [
   (app, { auth }) => registerAuthRoutes(app, auth),
   (app, { events }) => registerEventRoutes(app, events),
   (app, { tickets }) => registerTicketRoutes(app, tickets),
+  (app) => registerPartnerRoutes(app),
 ];
