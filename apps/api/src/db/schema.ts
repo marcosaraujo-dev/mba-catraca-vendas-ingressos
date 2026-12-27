@@ -1,4 +1,5 @@
-import { index, integer, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { boolean, index, integer, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
 export const userRole = pgEnum('user_role', ['participant', 'organizer']);
 
@@ -47,4 +48,45 @@ export const events = pgTable(
     index('events_organizer_id_idx').on(table.organizerId),
     index('events_status_starts_at_idx').on(table.status, table.startsAt),
   ],
+);
+
+// Os cinco status e `checked_in_at` já nascem aqui: check-in e cancelamento não alteram o modelo.
+export const ticketStatus = pgEnum('ticket_status', ['pending', 'confirmed', 'declined', 'cancelled', 'refunded']);
+
+export const tickets = pgTable(
+  'tickets',
+  {
+    id: text('id').primaryKey(),
+    code: text('code').notNull().unique(),
+    eventId: text('event_id')
+      .notNull()
+      .references(() => events.id),
+    // Nulo na compra feita por parceiro, que não tem conta.
+    buyerUserId: text('buyer_user_id').references(() => users.id),
+    // Sempre gravado em minúsculas.
+    buyerEmail: text('buyer_email').notNull(),
+    // Preço do evento no momento da compra.
+    priceCents: integer('price_cents').notNull(),
+    status: ticketStatus('status').notNull().default('pending'),
+    checkedInAt: timestamp('checked_in_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('tickets_event_id_status_idx').on(table.eventId, table.status),
+    index('tickets_buyer_user_id_idx').on(table.buyerUserId),
+  ],
+);
+
+/** Fila do gateway simulado. Guarda só o resultado já decidido, nunca o cartão. */
+export const gatewayJobs = pgTable(
+  'gateway_jobs',
+  {
+    ticketId: text('ticket_id')
+      .primaryKey()
+      .references(() => tickets.id),
+    approve: boolean('approve').notNull(),
+    dueAt: timestamp('due_at', { withTimezone: true }).notNull(),
+    processedAt: timestamp('processed_at', { withTimezone: true }),
+  },
+  (table) => [index('gateway_jobs_pending_due_at_idx').on(table.dueAt).where(sql`${table.processedAt} is null`)],
 );

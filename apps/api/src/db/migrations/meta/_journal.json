@@ -15,6 +15,13 @@
       "when": 1798330118862,
       "tag": "0001_woozy_dragon_man",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798378583084,
+      "tag": "0002_living_wolf_cub",
+      "breakpoints": true
     }
   ]
 }
