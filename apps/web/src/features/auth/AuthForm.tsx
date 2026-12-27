@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { api, type ApiError } from '../../app/api';
+import { ErrorList } from '../../app/ErrorList';
 import { useSession, type User } from '../../app/session-context';
 
 export interface Field {
@@ -44,13 +45,7 @@ export function AuthForm({ title, submitLabel, endpoint, fields }: Props) {
   return (
     <>
       <h1>{title}</h1>
-      {errors.length > 0 && (
-        <ul role="alert">
-          {errors.map((error) => (
-            <li key={`${error.field ?? ''}-${error.message}`}>{error.message}</li>
-          ))}
-        </ul>
-      )}
+      <ErrorList errors={errors} />
       {/* noValidate: as mensagens vêm da API, todas de uma vez. */}
       <form noValidate onSubmit={(event) => void submit(event)}>
         {fields.map((field) => (

@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router';
 import { LoginPage } from '../features/auth/LoginPage';
 import { SignupPage } from '../features/auth/SignupPage';
+import { ManageEventPage } from '../features/events/ManageEventPage';
 import { OrganizerEventsPage } from '../features/events/OrganizerEventsPage';
 import { ShowcasePage } from '../features/events/ShowcasePage';
 import { Layout } from './Layout';
@@ -20,6 +21,14 @@ export function App() {
             element={
               <RequireRole role="organizer">
                 <OrganizerEventsPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="organizador/eventos/:id"
+            element={
+              <RequireRole role="organizer">
+                <ManageEventPage />
               </RequireRole>
             }
           />

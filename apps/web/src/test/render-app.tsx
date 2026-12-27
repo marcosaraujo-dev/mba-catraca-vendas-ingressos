@@ -18,10 +18,20 @@ export const failure = (status: number, ...messages: string[]): FakeResponse => 
 
 export const user = (role: User['role']): User => ({ id: 'usr_1', name: 'Fulano', email: 'f@teste.dev', role });
 
-/** Renderiza a aplicação em `path` com o `fetch` respondendo conforme `routes`. */
+// Listas carregadas pelas páginas: vazias, a menos que o teste diga outra coisa.
+const DEFAULTS: Record<string, FakeResponse> = {
+  'GET /api/events': success([]),
+  'GET /api/organizer/events': success([]),
+};
+
+/**
+ * Renderiza a aplicação em `path` com o `fetch` respondendo conforme `routes`.
+ * A chave é a URL ou `MÉTODO URL`; a segunda tem prioridade.
+ */
 export function renderApp(path: string, routes: Record<string, FakeResponse>) {
-  const fetchMock = vi.fn((url: string) => {
-    const response = routes[url] ?? failure(401, 'Sem sessão');
+  const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+    const key = `${init?.method ?? 'GET'} ${url}`;
+    const response = routes[key] ?? routes[url] ?? DEFAULTS[key] ?? failure(401, 'Sem sessão');
     return Promise.resolve(new Response(JSON.stringify(response.body), { status: response.status }));
   });
   vi.stubGlobal('fetch', fetchMock);

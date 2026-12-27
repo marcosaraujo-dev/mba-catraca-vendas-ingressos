@@ -60,6 +60,19 @@ No Linux, acrescente `--user "$(id -u):$(id -g)"` para os arquivos gerados não 
 - Cada módulo tem escopo próprio no Fastify: a API de parceiros pode definir seu `setErrorHandler` para responder sem envelope.
 - Migration aplicada não é editada. Features em paralelo: quem integrar depois apaga a própria migration e gera de novo.
 
+### Eventos (o que as próximas features reutilizam)
+
+| Precisa de | Use |
+|---|---|
+| Travar o evento antes de mexer nele ou nos ingressos | `lockEvent(tx, eventId)` em `modules/events/events.repository.ts` |
+| Contar vagas ocupadas | `countOccupiedSeats(dbOuTx, ids)` em `modules/events/occupancy.repository.ts` (ponto único; a F03 implementa a contagem) |
+| Saber se está à venda | `isOnSale(event)` e `availableSeats(event, ocupadas)` em `events.types.ts`; em SQL, `onSaleCondition` |
+| Listar eventos à venda | `services.events.listOnSale()` |
+| Conferir a posse | `services.events.getOwn(organizerId, eventId)`; dentro de transação, compare `event.organizerId` depois do `lockEvent` |
+| Formatar data na API | `toSaoPauloIso(date)` em `shared/time.ts` |
+
+Na web: `PurchaseSlot.tsx` é o espaço da compra na vitrine; `features/events/sections/` tem uma seção por arquivo na página de gestão (`CheckInSection`, `CancellationSection`, `DashboardSection`), todas com `SectionProps`. Para carregar dados há `useLoad`, para erros `ErrorList`, e para datas e valores `features/events/format.ts`.
+
 ### Testes
 
 - Integração: `createTestApp()` de `apps/api/src/test/helpers.ts`, com `reset()` e `loginAs(email)`, sobre PostgreSQL real.

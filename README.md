@@ -34,4 +34,4 @@ Participantes também podem criar a própria conta em `/cadastro`.
 
 ## Andamento
 
-Entregue até aqui: F01 (ambiente, contas, sessão, papéis e seed). O estado de cada feature está em `state.json`.
+Entregue até aqui: F01 (ambiente, contas, sessão, papéis e seed) e F02 (eventos, vitrine e página de gestão). O estado de cada feature está em `state.json`.
