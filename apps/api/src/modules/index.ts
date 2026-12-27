@@ -3,15 +3,23 @@ import type { Db } from '../db/client.js';
 import { createAuthRepository } from './auth/auth.repository.js';
 import { registerAuthRoutes } from './auth/auth.routes.js';
 import { createAuthService, type AuthService } from './auth/auth.service.js';
+import { createEventsRepository } from './events/events.repository.js';
+import { registerEventRoutes } from './events/events.routes.js';
+import { createEventsService, type EventsService } from './events/events.service.js';
 import { registerHealthRoutes } from './health/health.routes.js';
 
 export interface AppServices {
   db: Db;
   auth: AuthService;
+  events: EventsService;
 }
 
 export function createServices(db: Db): AppServices {
-  return { db, auth: createAuthService(createAuthRepository(db)) };
+  return {
+    db,
+    auth: createAuthService(createAuthRepository(db)),
+    events: createEventsService(createEventsRepository(db)),
+  };
 }
 
 export type AppModule = (app: FastifyInstance, services: AppServices) => void;
@@ -23,4 +31,5 @@ export type AppModule = (app: FastifyInstance, services: AppServices) => void;
 export const modules: AppModule[] = [
   (app, { db }) => registerHealthRoutes(app, db),
   (app, { auth }) => registerAuthRoutes(app, auth),
+  (app, { events }) => registerEventRoutes(app, events),
 ];

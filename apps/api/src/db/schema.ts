@@ -1,4 +1,4 @@
-import { index, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { index, integer, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
 export const userRole = pgEnum('user_role', ['participant', 'organizer']);
 
@@ -23,4 +23,28 @@ export const sessions = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('sessions_user_id_idx').on(table.userId)],
+);
+
+export const eventStatus = pgEnum('event_status', ['draft', 'published', 'cancelled']);
+
+export const events = pgTable(
+  'events',
+  {
+    id: text('id').primaryKey(),
+    organizerId: text('organizer_id')
+      .notNull()
+      .references(() => users.id),
+    name: text('name').notNull(),
+    venue: text('venue').notNull(),
+    startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+    capacity: integer('capacity').notNull(),
+    priceCents: integer('price_cents').notNull(),
+    status: eventStatus('status').notNull().default('draft'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('events_organizer_id_idx').on(table.organizerId),
+    index('events_status_starts_at_idx').on(table.status, table.startsAt),
+  ],
 );

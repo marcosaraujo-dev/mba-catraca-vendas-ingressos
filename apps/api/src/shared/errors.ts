@@ -14,6 +14,9 @@ const STATUS_BY_KIND: Record<ErrorKind, number> = {
 
 const timestamp = () => new Date().toISOString();
 
+/** Mesmo corpo para rota inexistente e recurso inexistente ou alheio. */
+export const NOT_FOUND_ERROR: AppError = { code: 'NOT_FOUND', message: 'Recurso não encontrado.' };
+
 export function sendData<T>(reply: FastifyReply, data: T, status = 200) {
   return reply.code(status).send({ success: true, data, timestamp: timestamp() });
 }
