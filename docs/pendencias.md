@@ -6,6 +6,8 @@ Defeitos conhecidos, fora dos contratos aprovados, a corrigir em branch posterio
 |---|---|---|---|---|
 | P01 | F01, relatório 02 | média | Cadastro não é atômico: se a criação da sessão falha, o signup responde 500 mas a conta fica criada. | resolvida em `add9826` (F02) |
 | P02 | F01, relatório 02 | baixa | E-mail sem tamanho máximo: cerca de 5.000 caracteres responde 500 em vez de 422. | resolvida em `add9826` (F02) |
+| P03 | F02, relatório 01 | baixa | Corpo ilegível (JSON quebrado, XML, grande demais) é respondido antes de sessão e posse: 422, 415 ou 413 em vez de 401, 403 ou 404. Não vaza dados. | antes da entrega |
+| P04 | F02, relatório 01 | baixa | `/organizador/eventos/%00` no navegador mostra JSON cru em vez de "Não encontrado". | antes da entrega |
 
 ## Notas para as próximas waves
 
