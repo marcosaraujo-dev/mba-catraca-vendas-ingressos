@@ -1,6 +1,8 @@
 import { buildApp } from './app.js';
 import { createDb, runMigrations } from './db/client.js';
 import { seed } from './db/seed.js';
+import { createGatewayProcessor } from './modules/tickets/gateway.js';
+import { createTicketsRepository } from './modules/tickets/tickets.repository.js';
 import { loadConfig } from './shared/config.js';
 import { loggerOptions } from './shared/logger.js';
 import { sanitizeError } from './shared/safe-error.js';
@@ -19,10 +21,15 @@ try {
 
 const app = await buildApp({ db, webDist: config.webDist, logger: loggerOptions });
 
+const gateway = createGatewayProcessor(createTicketsRepository(db), app.log);
+
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
-    void app.close().then(() => pool.end());
+    // O ciclo do gateway em andamento termina antes de o pool ser encerrado.
+    void Promise.all([gateway.stop(), app.close()]).then(() => pool.end());
   });
 }
 
 await app.listen({ host: config.host, port: config.port });
+// Só com a aplicação pronta; jobs vencidos durante a parada saem no primeiro ciclo.
+gateway.start();
