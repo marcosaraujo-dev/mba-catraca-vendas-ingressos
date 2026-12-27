@@ -23,6 +23,7 @@ function AccountMenu() {
   return (
     <>
       {user.role === 'organizer' && <Link to="/organizador/eventos">Meus eventos</Link>}
+      {user.role === 'participant' && <Link to="/meus-ingressos">Meus ingressos</Link>}
       <span> {user.name} </span>
       <button type="button" onClick={() => void leave()}>
         Sair

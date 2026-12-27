@@ -22,6 +22,7 @@ export const user = (role: User['role']): User => ({ id: 'usr_1', name: 'Fulano'
 const DEFAULTS: Record<string, FakeResponse> = {
   'GET /api/events': success([]),
   'GET /api/organizer/events': success([]),
+  'GET /api/my/tickets': success([]),
 };
 
 /**
