@@ -118,6 +118,24 @@ describe('página de gestão', () => {
     expect(sentBody(fetchMock, 'PUT')).toMatchObject({ priceCents: 15000, startsAt: event.startsAt });
   });
 
+  it('mantém a mensagem do 409 quando o evento foi cancelado com a página aberta', async () => {
+    const actions = userEvent.setup();
+    const routes: Parameters<typeof renderApp>[1] = {
+      ...me,
+      [url]: success(event),
+      [`PUT ${url}`]: failure(409, 'Evento cancelado não pode ser alterado.'),
+    };
+    renderApp(`/organizador/eventos/${event.id}`, routes);
+
+    const save = await screen.findByRole('button', { name: 'Salvar' });
+    routes[url] = success({ ...event, status: 'cancelled' });
+    await actions.click(save);
+
+    expect(await screen.findByText('Cancelado')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('Evento cancelado não pode ser alterado.');
+    expect(screen.queryByRole('button', { name: 'Salvar' })).toBeNull();
+  });
+
   it('mostra "Não encontrado" para evento alheio ou inexistente', async () => {
     renderApp('/organizador/eventos/evt_alheio', {
       ...me,

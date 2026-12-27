@@ -34,16 +34,24 @@ function useEventActions({ event, reload }: SectionProps) {
     setErrors([]);
     const response = await api(path, options);
     if (response.ok) setNotice(message);
-    // No 409 o evento mudou em outro lugar: recarregar mostra o estado atual.
-    if (response.ok || response.status === 409) await reload();
-    return response.ok ? [] : response.errors;
+    else if (response.status !== 409) return response.errors;
+    // No 409 o evento mudou em outro lugar: a mensagem fica na seção, porque o formulário
+    // pode sumir ao recarregar o estado atual.
+    else setErrors(response.errors);
+    await reload();
+    return [];
+  }
+
+  async function publish() {
+    const failures = await run(`${url}/publish`, { method: 'POST' }, 'Evento publicado.');
+    if (failures.length > 0) setErrors(failures);
   }
 
   return {
     notice,
     errors,
     save: (body: EventPayload) => run(url, { method: 'PUT', body }, 'Alterações salvas.'),
-    publish: async () => setErrors(await run(`${url}/publish`, { method: 'POST' }, 'Evento publicado.')),
+    publish,
   };
 }
 
