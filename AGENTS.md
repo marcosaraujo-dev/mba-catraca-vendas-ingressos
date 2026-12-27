@@ -65,13 +65,24 @@ No Linux, acrescente `--user "$(id -u):$(id -g)"` para os arquivos gerados não 
 | Precisa de | Use |
 |---|---|
 | Travar o evento antes de mexer nele ou nos ingressos | `lockEvent(tx, eventId)` em `modules/events/events.repository.ts` |
-| Contar vagas ocupadas | `countOccupiedSeats(dbOuTx, ids)` em `modules/events/occupancy.repository.ts` (ponto único; a F03 implementa a contagem) |
+| Contar vagas ocupadas | `countOccupiedSeats(dbOuTx, ids)` em `modules/events/occupancy.repository.ts` (ponto único: ingressos `pending` e `confirmed`) |
 | Saber se está à venda | `isOnSale(event)` e `availableSeats(event, ocupadas)` em `events.types.ts`; em SQL, `onSaleCondition` |
 | Listar eventos à venda | `services.events.listOnSale()` |
 | Conferir a posse | `services.events.getOwn(organizerId, eventId)`; dentro de transação, compare `event.organizerId` depois do `lockEvent` |
 | Formatar data na API | `toSaoPauloIso(date)` em `shared/time.ts` |
 
-Na web: `PurchaseSlot.tsx` é o espaço da compra na vitrine; `features/events/sections/` tem uma seção por arquivo na página de gestão (`CheckInSection`, `CancellationSection`, `DashboardSection`), todas com `SectionProps`. Para carregar dados há `useLoad`, para erros `ErrorList`, e para datas e valores `features/events/format.ts`.
+### Ingressos e gateway
+
+| Precisa de | Use |
+|---|---|
+| Comprar (vitrine e parceiros) | `services.tickets.purchase({ eventId, buyer: { userId, email }, cardNumber })`; `userId` é `null` sem conta; devolve `not_found` ou `conflict` (`SOLD_OUT`) |
+| Validar o cartão | `cardNumberSchema` em `modules/tickets/card.ts`, antes de chamar o serviço. O número nunca é gravado nem logado |
+| Ler um ingresso | `findById(dbOuTx, id)` e `findByCode(dbOuTx, code)` em `modules/tickets/tickets.repository.ts`; `checkedIn` é `checkedInAt !== null` |
+| Resposta do gateway | `createGatewayProcessor` em `modules/tickets/gateway.ts`, ligado só em `main.ts`; só altera ingresso `pending`. Em testes, `processDue(instante)` |
+
+Atalhos de compra para testes de integração: `salesDriver` em `apps/api/src/test/sales.ts`.
+
+Na web: `PurchaseSlot.tsx` é a compra na vitrine; `features/tickets/` tem "Meus ingressos"; `features/events/sections/` tem uma seção por arquivo na página de gestão (`CheckInSection`, `CancellationSection`, `DashboardSection`), todas com `SectionProps`. Para carregar dados há `useLoad`, para erros `ErrorList`, e para datas e valores `features/events/format.ts`.
 
 ### Testes
 

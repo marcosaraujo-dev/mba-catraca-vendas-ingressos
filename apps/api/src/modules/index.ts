@@ -7,11 +7,15 @@ import { createEventsRepository } from './events/events.repository.js';
 import { registerEventRoutes } from './events/events.routes.js';
 import { createEventsService, type EventsService } from './events/events.service.js';
 import { registerHealthRoutes } from './health/health.routes.js';
+import { createTicketsRepository } from './tickets/tickets.repository.js';
+import { registerTicketRoutes } from './tickets/tickets.routes.js';
+import { createTicketsService, type TicketsService } from './tickets/tickets.service.js';
 
 export interface AppServices {
   db: Db;
   auth: AuthService;
   events: EventsService;
+  tickets: TicketsService;
 }
 
 export function createServices(db: Db): AppServices {
@@ -19,6 +23,7 @@ export function createServices(db: Db): AppServices {
     db,
     auth: createAuthService(createAuthRepository(db)),
     events: createEventsService(createEventsRepository(db)),
+    tickets: createTicketsService(createTicketsRepository(db)),
   };
 }
 
@@ -32,4 +37,5 @@ export const modules: AppModule[] = [
   (app, { db }) => registerHealthRoutes(app, db),
   (app, { auth }) => registerAuthRoutes(app, auth),
   (app, { events }) => registerEventRoutes(app, events),
+  (app, { tickets }) => registerTicketRoutes(app, tickets),
 ];

@@ -24,6 +24,17 @@ Se a porta 8080 estiver ocupada, defina `CATRACA_PORT`.
 
 Participantes também podem criar a própria conta em `/cadastro`.
 
+## Cartões de teste
+
+O gateway é simulado. Use 16 dígitos; os quatro últimos decidem a resposta (ex.: `4000000000000001`).
+
+| Final | Resultado | Resposta |
+|---|---|---|
+| `0001` | aprovado | 2 a 4 s |
+| `0003` | aprovado | 31 a 39 s |
+| `0004` | recusado | 31 a 39 s |
+| qualquer outro | recusado | 2 a 4 s |
+
 ## Artefatos
 
 - [PRD](docs/PRD.md) e [arquitetura](docs/arquitetura.md)
@@ -34,4 +45,4 @@ Participantes também podem criar a própria conta em `/cadastro`.
 
 ## Andamento
 
-Entregue até aqui: F01 (ambiente, contas, sessão, papéis e seed) e F02 (eventos, vitrine e página de gestão). O estado de cada feature está em `state.json`.
+Entregue até aqui: F01 (ambiente, contas, sessão, papéis e seed), F02 (eventos, vitrine e página de gestão) e F03 (compra, gateway simulado e "Meus ingressos"). O estado de cada feature está em `state.json`.

@@ -1,3 +1,8 @@
+import { useId, useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
+import { api, type ApiError } from '../../app/api';
+import { ErrorList } from '../../app/ErrorList';
+import { useSession } from '../../app/session-context';
 import type { ShowcaseEvent } from './types';
 
 export interface PurchaseSlotProps {
@@ -6,7 +11,78 @@ export interface PurchaseSlotProps {
   reload: () => Promise<void>;
 }
 
-/** Espaço da compra em cada evento da vitrine (F03). */
-export function PurchaseSlot({ event }: PurchaseSlotProps) {
-  return <div data-slot="purchase" data-event-id={event.id} />;
+function usePurchase({ event, reload }: PurchaseSlotProps) {
+  const [cardNumber, setCardNumber] = useState('');
+  const [errors, setErrors] = useState<ApiError[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [purchased, setPurchased] = useState(false);
+
+  async function submit(form: FormEvent) {
+    form.preventDefault();
+    setBusy(true);
+    setErrors([]);
+    setPurchased(false);
+    const url = `/api/events/${encodeURIComponent(event.id)}/purchases`;
+    const response = await api(url, { method: 'POST', body: { cardNumber } });
+    if (response.ok) {
+      setPurchased(true);
+      setCardNumber('');
+    } else {
+      setErrors(response.errors);
+    }
+    // No 409 a página estava desatualizada: recarrega para mostrar as vagas atuais.
+    if (response.ok || response.status === 409) await reload();
+    setBusy(false);
+  }
+
+  return { cardNumber, setCardNumber, errors, busy, purchased, submit };
+}
+
+/** Compra de um ingresso por um participante. */
+function PurchaseForm({ purchase }: { purchase: ReturnType<typeof usePurchase> }) {
+  const id = useId();
+  return (
+    <>
+      <ErrorList errors={purchase.errors} />
+      <form noValidate onSubmit={(form) => void purchase.submit(form)}>
+        <label htmlFor={id}>Número do cartão</label>{' '}
+        <input
+          id={id}
+          type="text"
+          inputMode="numeric"
+          autoComplete="cc-number"
+          value={purchase.cardNumber}
+          onChange={(change) => purchase.setCardNumber(change.target.value)}
+        />{' '}
+        <button type="submit" disabled={purchase.busy}>
+          Comprar
+        </button>
+      </form>
+    </>
+  );
+}
+
+/** Espaço da compra em cada evento da vitrine. */
+export function PurchaseSlot(props: PurchaseSlotProps) {
+  const { loading, user } = useSession();
+  const purchase = usePurchase(props);
+  const { event } = props;
+
+  function action() {
+    if (event.availableSeats === 0) return <p>Ingressos esgotados</p>;
+    if (loading) return null;
+    if (!user) return <Link to="/entrar">Entrar para comprar</Link>;
+    return user.role === 'participant' ? <PurchaseForm purchase={purchase} /> : null;
+  }
+
+  return (
+    <div data-slot="purchase" data-event-id={event.id}>
+      {purchase.purchased && user?.role === 'participant' && (
+        <p role="status">
+          Compra registrada. Acompanhe em <Link to="/meus-ingressos">Meus ingressos</Link>.
+        </p>
+      )}
+      {action()}
+    </div>
+  );
 }
