@@ -19,6 +19,12 @@ const MAX_PARAM_LENGTH = 16 * 1024;
 
 const isApiUrl = (url: string) => /^\/api(\/|\?|$)/.test(url);
 
+/** Erros anteriores ao roteamento: URL mal codificada responde o mesmo 404, no envelope. */
+const frameworkErrors: NonNullable<FastifyServerOptions['frameworkErrors']> = (error, request, reply) => {
+  if (error.code === 'FST_ERR_BAD_URL') void sendErrors(reply, 404, [NOT_FOUND_ERROR]);
+  else void handleError(error, request, reply);
+};
+
 /** Corpo JSON vazio é tratado como ausente, para a validação listar todos os campos. */
 function acceptEmptyJson(app: FastifyInstance) {
   const parseJson = app.getDefaultJsonParser('error', 'error');
@@ -41,7 +47,8 @@ async function registerWeb(app: FastifyInstance, webDist: string | undefined) {
 }
 
 export async function buildApp({ db, webDist, logger = false }: AppOptions): Promise<FastifyInstance> {
-  const app = Fastify({ logger, routerOptions: { maxParamLength: MAX_PARAM_LENGTH } });
+  const routerOptions = { maxParamLength: MAX_PARAM_LENGTH };
+  const app = Fastify({ logger, routerOptions, frameworkErrors });
   const services = createServices(db);
 
   app.setErrorHandler(handleError);

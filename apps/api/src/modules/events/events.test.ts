@@ -230,6 +230,15 @@ describe('posse e acesso', () => {
     expect((await call('GET', `${BASE}/${created.id}`, a)).json<Body>().data).toEqual(created);
   });
 
+  it('responde o mesmo 404 a ID com codificação quebrada', async () => {
+    for (const [method, url, payload] of routes('%ZZ')) {
+      const response = await call(method, url, a, payload);
+
+      expect(response.statusCode).toBe(404);
+      expect(response.json<Body>().errors).toEqual([{ code: 'NOT_FOUND', message: 'Recurso não encontrado.' }]);
+    }
+  });
+
   it('responde 422 a ID com byte NUL', async () => {
     expect((await call('GET', `${BASE}/%00`, a)).statusCode).toBe(422);
   });
