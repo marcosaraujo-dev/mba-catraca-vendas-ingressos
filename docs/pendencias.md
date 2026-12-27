@@ -15,3 +15,4 @@ Defeitos conhecidos, fora dos contratos aprovados, a corrigir em branch posterio
 - **F02:** o contrato inclui P01 e P02 como itens; lotação e preço acima do limite de `integer` respondem 422; XF-F01-F02 verificado também por chamada direta à API interna; data com fuso explícito testada com o container em UTC.
 - **F03:** criar já os cinco status do ingresso e a coluna de check-in, para F04 e F05 não precisarem de migration na wave paralela.
 - **W4, após os dois merges:** conferir na `main` que um check-in feito na tela aparece como `checkedIn: true` na API de parceiros, e incluir a checagem no fluxo final.
+- **W4, o que a F03 provê:** a compra é `services.tickets.purchase(...)`, com o cartão validado por `cardNumberSchema` (`tickets/card.ts`); `findById` e `findByCode` são funções de `tickets/tickets.repository.ts` e aceitam `Db` ou `Tx`. A tabela `tickets` já tem os status e `checked_in_at`: nenhuma das duas features precisa de migration.
