@@ -30,7 +30,7 @@ Chave da API de parceiros: `catraca-partner-key`. Para trocar, defina `PARTNER_A
 
 Endereço: `http://localhost:8080/api/partner`. Toda rota exige o cabeçalho `X-Api-Key`. As respostas são o JSON puro, sem o envelope da API interna.
 
-Os exemplos usam o primeiro evento da listagem: publique antes um evento com vaga na página de gestão.
+Os exemplos compram no primeiro evento com vaga da listagem: publique antes um evento na página de gestão.
 
 ```sh
 API=http://localhost:8080
@@ -40,7 +40,7 @@ KEY=catraca-partner-key
 curl -s -H "X-Api-Key: $KEY" "$API/api/partner/events"
 
 # Compra de um ingresso (202)
-EVENT_ID=$(curl -s -H "X-Api-Key: $KEY" "$API/api/partner/events" | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8'))[0].id")
+EVENT_ID=$(curl -s -H "X-Api-Key: $KEY" "$API/api/partner/events" | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).find((e) => e.availableSeats > 0).id")
 TICKET_ID=$(curl -s -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
   -d '{"buyerEmail":"ana@example.com","cardNumber":"4000000000000001"}' \
   "$API/api/partner/events/$EVENT_ID/purchases" | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).ticketId")
