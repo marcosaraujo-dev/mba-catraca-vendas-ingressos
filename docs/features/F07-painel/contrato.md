@@ -37,7 +37,7 @@ seq 30 | xargs -P 30 -I{} curl -s -o /dev/null -w "%{http_code}\n" \
 | T10 | passo 15, em E4 e em E5 | 5×202 e 25×409 em cada; em até 10 s o painel mostra Confirmados 5, Vagas 0 e Receita `R$ 50,00` |
 | T11 | aumentar a lotação de um evento com vendas pela página de gestão | Vagas disponíveis aumenta na mesma medida |
 | T12 | `GET /api/organizer/events/{id}/dashboard` sem sessão, como P, como B, e como A em ID inexistente e com `%00`; B abre a página de A | 401, 403, 404 e 404 ou 422, sem números; B vê "Não encontrado", sem painel |
-| T13 | painel de um evento com receita acima de 21.474.836,47 (preço 2.000.000.000 centavos e duas compras confirmadas) | 200; Receita `R$ 40.000.000,00` |
+| T13 | painel de um evento com receita acima de 2.147.483.647 centavos (lotação 22, preço 100.000.000 centavos, que é o máximo, e 22 compras confirmadas) | 200; Receita `R$ 22.000.000,00` |
 | T14 | `npm run gates` | 0, com testes do painel sobre PostgreSQL real |
 
 ## Mapeamento
