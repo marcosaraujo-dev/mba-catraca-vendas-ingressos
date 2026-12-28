@@ -43,7 +43,7 @@ const ticketsOf = async (eventId: string) => (await storedTickets()).filter((tic
 const countStatus = (list: { status: string }[], status: string) =>
   list.filter((ticket) => ticket.status === status).length;
 
-/** Dispara metade das operações, o cancelamento e a outra metade, sem esperar entre elas. */
+/** Dispara um terço das operações, o cancelamento e o restante, sem esperar entre eles. */
 async function cancelAmid<T>(eventId: string, total: number, operation: (index: number) => Promise<T>) {
   const first = Array.from({ length: Math.floor(total / 3) }, (_, index) => operation(index));
   const cancellation = cancel(eventId);
