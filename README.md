@@ -79,4 +79,6 @@ O gateway é simulado. Use 16 dígitos; os quatro últimos decidem a resposta (e
 
 ## Andamento
 
-Entregue até aqui: F01 (ambiente, contas, sessão, papéis e seed), F02 (eventos, vitrine e página de gestão) e F03 (compra, gateway simulado e "Meus ingressos"). O estado de cada feature está em `state.json`.
+Entregue até aqui: F01 (ambiente, contas, sessão, papéis e seed), F02 (eventos, vitrine e página de gestão), F03 (compra, gateway simulado e "Meus ingressos"), F04 (API de parceiros) e F05 (check-in). O estado de cada feature está em `state.json`.
+
+PRs da wave paralela (W4): [F04, API de parceiros](https://github.com/marcosaraujo-dev/mba-catraca-vendas-ingressos/pull/5) e [F05, check-in](https://github.com/marcosaraujo-dev/mba-catraca-vendas-ingressos/pull/4).
