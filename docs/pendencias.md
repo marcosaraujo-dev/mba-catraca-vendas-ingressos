@@ -8,6 +8,7 @@ Defeitos conhecidos, fora dos contratos aprovados, a corrigir em branch posterio
 | P02 | F01, relatório 02 | baixa | E-mail sem tamanho máximo: cerca de 5.000 caracteres responde 500 em vez de 422. | resolvida em `add9826` (F02) |
 | P03 | F02, relatório 01; F05, relatório 01 | baixa | Na API interna (edição de evento, check-in), corpo ilegível (JSON quebrado, XML, grande demais) é respondido antes de sessão e posse: 422, 415 ou 413 em vez de 401, 403 ou 404. Não vaza dados. A API de parceiros não tem o problema. | antes da entrega |
 | P04 | F02, relatório 01 | baixa | `/organizador/eventos/%00` no navegador mostra JSON cru em vez de "Não encontrado". | antes da entrega |
+| P05 | F06, relatório 01 (D01) | baixa | Na vitrine aberta antes do cancelamento, a compra é recusada com "Recurso não encontrado." e a página não recarrega: o evento continua listado com o botão "Comprar". | antes da entrega |
 
 ## Notas para as próximas waves
 
@@ -15,5 +16,4 @@ Defeitos conhecidos, fora dos contratos aprovados, a corrigir em branch posterio
 - **F02:** o contrato inclui P01 e P02 como itens; lotação e preço acima do limite de `integer` respondem 422; XF-F01-F02 verificado também por chamada direta à API interna; data com fuso explícito testada com o container em UTC.
 - **F03:** criar já os cinco status do ingresso e a coluna de check-in, para F04 e F05 não precisarem de migration na wave paralela.
 - **Fluxo final:** incluir a checagem de que um check-in feito na tela aparece como `checkedIn: true` na API de parceiros (já conferida na `main` após a W4, em `de6bed9`).
-- **W5 (F06):** a API de parceiros e o check-in já tratam evento `cancelled` e ingressos `cancelled`/`refunded`; a F06 só precisa gravar esses estados, na mesma transação e depois do `lockEvent`. A tela de check-in mantém o campo em evento cancelado.
-- **W6 (F07):** a seção de check-in não recarrega o painel; o painel atualiza ao recarregar a página (suficiente pelo brief).
+- **W6 (F07):** a seção de check-in não recarrega o painel; o painel atualiza ao recarregar a página (suficiente pelo brief). Em evento cancelado não sobra ingresso `pending` nem `confirmed`; `refunded` preserva `checked_in_at`, então check-ins contam só entre os `confirmed`. A F07 precisa tornar observável o zero de vagas do evento cancelado (lacuna apontada no relatório da F06 para CA-F06-04).
