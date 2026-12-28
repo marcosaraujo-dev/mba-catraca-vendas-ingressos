@@ -6,7 +6,7 @@ import type { TicketsService } from './tickets.service.js';
 
 type ById = { Params: { id: string } };
 
-const participantOnly = { preHandler: requireParticipant };
+const participantOnly = { onRequest: requireParticipant };
 
 export function registerTicketRoutes(app: FastifyInstance, service: TicketsService) {
   app.post<ById>('/api/events/:id/purchases', participantOnly, async (request, reply) => {

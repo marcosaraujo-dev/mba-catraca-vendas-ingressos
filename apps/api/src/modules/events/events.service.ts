@@ -62,6 +62,9 @@ async function applyUpdate(locked: LockedEvent, input: Result<EventInput>): Prom
 }
 
 async function applyPublish(locked: LockedEvent, event: Event): Promise<Result<EventDto>> {
+  if (event.status === 'cancelled') {
+    return conflict('EVENT_CANCELLED', 'Este evento foi cancelado e não pode ser publicado.');
+  }
   if (event.status !== 'draft') return conflict('EVENT_NOT_DRAFT', 'Só um rascunho pode ser publicado.');
   if (event.startsAt.getTime() <= Date.now()) {
     return conflict('EVENT_IN_THE_PAST', 'Só um evento com início no futuro pode ser publicado.');

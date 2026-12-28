@@ -44,6 +44,20 @@ describe('aplicação', () => {
 describe('byte NUL na entrada', () => {
   const nul = String.fromCharCode(0);
 
+  it('entrega a aplicação em endereço de tela, sem JSON cru', async () => {
+    for (const url of ['/organizador/eventos/%00', '/organizador/eventos/a%00b', '/?q=%00']) {
+      const response = await get(url);
+
+      expect(response.statusCode).toBe(200);
+      expect(response.body).toContain('Catraca');
+    }
+  });
+
+  it('não entrega a aplicação em rota de API com o prefixo codificado', async () => {
+    expect((await get('/%61pi/sonda/a%00b')).statusCode).toBe(422);
+    expect((await get('/%61pi/sonda/a?q=%00')).statusCode).toBe(422);
+  });
+
   it('responde 422 no corpo, apontando o campo', async () => {
     const requests = [
       { url: '/api/auth/signup', payload: { name: `a${nul}b`, email: 'nul@teste.dev', password: 'segredo1' } },

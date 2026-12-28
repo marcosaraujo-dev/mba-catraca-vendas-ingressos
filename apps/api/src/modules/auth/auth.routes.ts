@@ -49,7 +49,7 @@ export function registerAuthRoutes(app: FastifyInstance, service: AuthService) {
     });
   });
 
-  app.get('/api/organizer/me', { preHandler: requireOrganizer }, async (request, reply) =>
+  app.get('/api/organizer/me', { onRequest: requireOrganizer }, async (request, reply) =>
     sendData(reply, currentUser(request)),
   );
 }

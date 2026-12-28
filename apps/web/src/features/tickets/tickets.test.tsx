@@ -91,6 +91,23 @@ describe('compra na vitrine', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
+  it('em página aberta antes do cancelamento, avisa e tira o evento da vitrine', async () => {
+    const routes: Record<string, FakeResponse> = {
+      ...participant,
+      '/api/events': showcase(2),
+      [purchases]: failure(404, 'Recurso não encontrado.'),
+    };
+    renderApp('/', routes);
+    await screen.findByLabelText('Número do cartão');
+    routes['/api/events'] = success([]);
+
+    await fillAndBuy();
+
+    expect(await screen.findByText('Nenhum evento à venda no momento.')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toBe('O evento "Jazz no Porão" não está mais à venda.');
+    expect(screen.queryByRole('button', { name: 'Comprar' })).toBeNull();
+  });
+
   it('em página desatualizada, mostra esgotado uma vez e recarrega a vitrine', async () => {
     const routes: Record<string, FakeResponse> = {
       ...participant,
