@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Outlet, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { useSession } from './session-context';
 
 function AccountMenu() {
@@ -11,7 +11,7 @@ function AccountMenu() {
   if (!user) {
     return (
       <>
-        <Link to="/entrar">Entrar</Link> <Link to="/cadastro">Criar conta</Link>
+        <NavLink to="/entrar">Entrar</NavLink> <NavLink to="/cadastro">Criar conta</NavLink>
       </>
     );
   }
@@ -22,13 +22,13 @@ function AccountMenu() {
 
   return (
     <>
-      {user.role === 'organizer' && <Link to="/organizador/eventos">Meus eventos</Link>}
-      {user.role === 'participant' && <Link to="/meus-ingressos">Meus ingressos</Link>}
-      <span> {user.name} </span>
-      <button type="button" onClick={() => void leave()}>
+      {user.role === 'organizer' && <NavLink to="/organizador/eventos" end>Meus eventos</NavLink>}
+      {user.role === 'participant' && <NavLink to="/meus-ingressos">Meus ingressos</NavLink>}
+      <span className="header__user">{user.name}</span>
+      <button type="button" className="btn btn--on-primary" onClick={() => void leave()}>
         Sair
       </button>
-      {failed && <p role="alert">Não foi possível sair. Tente novamente.</p>}
+      {failed && <p role="alert" className="alert alert--danger header__error">Não foi possível sair. Tente novamente.</p>}
     </>
   );
 }
@@ -36,12 +36,18 @@ function AccountMenu() {
 export function Layout() {
   return (
     <>
-      <header>
-        <nav>
-          <Link to="/">Catraca</Link> <AccountMenu />
+      <a className="skip-link" href="#conteudo">
+        Pular para o conteúdo
+      </a>
+      <header className="header">
+        <nav className="header__nav">
+          <Link to="/" className="header__brand">
+            Catraca
+          </Link>
+          <AccountMenu />
         </nav>
       </header>
-      <main>
+      <main id="conteudo" className="main" tabIndex={-1}>
         <Outlet />
       </main>
     </>

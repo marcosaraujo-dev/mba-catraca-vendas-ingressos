@@ -41,7 +41,7 @@ export function App() {
               </RequireRole>
             }
           />
-          <Route path="*" element={<h1>Página não encontrada</h1>} />
+          <Route path="*" element={<h1 className="card state">Página não encontrada</h1>} />
         </Route>
       </Routes>
     </SessionProvider>

@@ -1,24 +1,37 @@
 import { useState } from 'react';
 import { api, type ApiError } from '../../../app/api';
 import { ErrorList } from '../../../app/ErrorList';
+import { StatusBadge } from '../../../app/StatusBadge';
 import { EventForm } from '../EventForm';
 import { formatDateTime, formatMoney } from '../format';
-import { STATUS_LABEL, type EventPayload, type OrganizerEvent } from '../types';
+import { STATUS_LABEL, STATUS_TONE, type EventPayload, type OrganizerEvent } from '../types';
 import type { SectionProps } from './section-props';
 
 function Summary({ event }: { event: OrganizerEvent }) {
   return (
-    <dl>
-      <dt>Status</dt>
-      <dd>{STATUS_LABEL[event.status]}</dd>
-      <dt>Início</dt>
-      <dd>{formatDateTime(event.startsAt)}</dd>
-      <dt>Local</dt>
-      <dd>{event.venue}</dd>
-      <dt>Lotação</dt>
-      <dd>{event.capacity}</dd>
-      <dt>Preço</dt>
-      <dd>{formatMoney(event.priceCents)}</dd>
+    <dl className="dl">
+      <div>
+        <dt>Status</dt>
+        <dd>
+          <StatusBadge tone={STATUS_TONE[event.status]} label={STATUS_LABEL[event.status]} />
+        </dd>
+      </div>
+      <div>
+        <dt>Início</dt>
+        <dd>{formatDateTime(event.startsAt)}</dd>
+      </div>
+      <div>
+        <dt>Local</dt>
+        <dd>{event.venue}</dd>
+      </div>
+      <div>
+        <dt>Lotação</dt>
+        <dd>{event.capacity}</dd>
+      </div>
+      <div>
+        <dt>Preço</dt>
+        <dd>{formatMoney(event.priceCents)}</dd>
+      </div>
     </dl>
   );
 }
@@ -60,22 +73,30 @@ export function DetailsSection(props: SectionProps) {
   const { notice, errors, save, publish } = useEventActions(props);
 
   return (
-    <section>
-      <Summary event={event} />
-      {/* Em evento cancelado não sobra sucesso anterior; os erros continuam visíveis. */}
-      {notice && event.status !== 'cancelled' && <p role="status">{notice}</p>}
-      <ErrorList errors={errors} />
-      {event.status === 'draft' && (
-        <button type="button" onClick={() => void publish()}>
-          Publicar
-        </button>
-      )}
+    <section className="stack">
+      <div className="card">
+        <Summary event={event} />
+        {/* Em evento cancelado não sobra sucesso anterior; os erros continuam visíveis. */}
+        {notice && event.status !== 'cancelled' && (
+          <p role="status" className="alert alert--success">
+            {notice}
+          </p>
+        )}
+        <ErrorList errors={errors} />
+        {event.status === 'draft' && (
+          <div className="form__actions">
+            <button type="button" className="btn btn--primary" onClick={() => void publish()}>
+              Publicar
+            </button>
+          </div>
+        )}
+      </div>
       {event.status !== 'cancelled' && (
-        <>
+        <div className="card">
           <h2>Editar</h2>
           {/* A chave recria o formulário com os valores que o servidor gravou. */}
           <EventForm key={JSON.stringify({ ...event, status: '' })} initial={event} submitLabel="Salvar" onSubmit={save} />
-        </>
+        </div>
       )}
     </section>
   );

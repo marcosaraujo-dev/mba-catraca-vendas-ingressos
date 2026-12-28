@@ -12,15 +12,15 @@ interface ShowcaseProps {
 }
 
 function Showcase({ events, reload, onNotice }: ShowcaseProps) {
-  if (events.length === 0) return <p>Nenhum evento à venda no momento.</p>;
+  if (events.length === 0) return <p className="card state">Nenhum evento à venda no momento.</p>;
   return (
-    <ul>
+    <ul role="list" className="card-grid">
       {events.map((event) => (
-        <li key={event.id}>
-          <h2>{event.name}</h2>
+        <li key={event.id} className="card">
+          <h2 id={`titulo-${event.id}`}>{event.name}</h2>
           <p>{formatDateTime(event.startsAt)}</p>
           <p>{event.venue}</p>
-          <p>{formatMoney(event.priceCents)}</p>
+          <p className="price">{formatMoney(event.priceCents)}</p>
           <PurchaseSlot event={event} reload={reload} onNotice={onNotice} />
         </li>
       ))}
@@ -35,8 +35,8 @@ export function ShowcasePage() {
   return (
     <>
       <h1>Eventos</h1>
-      {notice && <p role="alert">{notice}</p>}
-      {!result && <p>Carregando...</p>}
+      {notice && <p role="alert" className="alert alert--warning">{notice}</p>}
+      {!result && <p className="card state">Carregando...</p>}
       {result && (result.ok ? <Showcase events={result.data} reload={reload} onNotice={setNotice} /> : <ErrorList errors={result.errors} />)}
     </>
   );

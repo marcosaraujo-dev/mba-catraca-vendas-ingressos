@@ -10,7 +10,7 @@ interface CheckInReading {
 
 function useCheckIn(eventId: string) {
   const [code, setCode] = useState('');
-  const [message, setMessage] = useState('');
+  const [reading, setReading] = useState<CheckInReading | null>(null);
   const [errors, setErrors] = useState<ApiError[]>([]);
   const [busy, setBusy] = useState(false);
   // Vale antes da próxima renderização, quando o botão ainda não está desabilitado.
@@ -22,12 +22,12 @@ function useCheckIn(eventId: string) {
     if (sending.current || code.trim() === '') return;
     sending.current = true;
     setBusy(true);
-    setMessage('');
+    setReading(null);
     setErrors([]);
     const url = `/api/organizer/events/${encodeURIComponent(eventId)}/checkins`;
     const response = await api<CheckInReading>(url, { method: 'POST', body: { code } });
     if (response.ok) {
-      setMessage(response.data.message);
+      setReading(response.data);
       setCode('');
     } else {
       setErrors(response.errors);
@@ -36,19 +36,21 @@ function useCheckIn(eventId: string) {
     setBusy(false);
   }
 
-  return { code, setCode, message, errors, busy, submit };
+  return { code, setCode, reading, errors, busy, submit };
 }
 
 function CheckInForm({ eventId }: { eventId: string }) {
   const id = useId();
-  const { code, setCode, message, errors, busy, submit } = useCheckIn(eventId);
+  const { code, setCode, reading, errors, busy, submit } = useCheckIn(eventId);
   return (
     <>
       <h2>Check-in</h2>
       <ErrorList errors={errors} />
-      <form noValidate onSubmit={(form) => void submit(form)}>
-        <label htmlFor={id}>Código do ingresso</label>{' '}
-        <input
+      <form className="form form--inline" noValidate onSubmit={(form) => void submit(form)}>
+        <div className="field">
+          <label htmlFor={id}>Código do ingresso</label>
+          <input
+          className="input code"
           id={id}
           type="text"
           autoComplete="off"
@@ -56,12 +58,17 @@ function CheckInForm({ eventId }: { eventId: string }) {
           readOnly={busy}
           value={code}
           onChange={(change) => setCode(change.target.value)}
-        />{' '}
-        <button type="submit" disabled={busy}>
+        />
+        </div>
+        <button type="submit" className="btn btn--primary" disabled={busy} aria-busy={busy}>
           Validar
         </button>
       </form>
-      {message && <p role="status">{message}</p>}
+      {reading && (
+        <p role="status" className="alert alert--success checkin-result" data-outcome={reading.outcome}>
+          {reading.message}
+        </p>
+      )}
     </>
   );
 }
@@ -70,7 +77,7 @@ function CheckInForm({ eventId }: { eventId: string }) {
 export function CheckInSection({ event }: SectionProps) {
   // A chave descarta o resultado de leituras anteriores quando o status muda.
   return (
-    <section data-slot="checkin">
+    <section className="card" data-slot="checkin">
       {event.status !== 'draft' && <CheckInForm key={event.status} eventId={event.id} />}
     </section>
   );

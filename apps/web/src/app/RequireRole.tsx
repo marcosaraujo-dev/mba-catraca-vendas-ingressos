@@ -7,8 +7,8 @@ export function RequireRole({ role, children }: { role: User['role']; children: 
   const { loading, user } = useSession();
   const location = useLocation();
 
-  if (loading) return <p>Carregando...</p>;
+  if (loading) return <p className="card state">Carregando...</p>;
   if (!user) return <Navigate to="/entrar" replace state={{ from: location.pathname }} />;
-  if (user.role !== role) return <h1>Acesso negado</h1>;
+  if (user.role !== role) return <h1 className="card state">Acesso negado</h1>;
   return children;
 }

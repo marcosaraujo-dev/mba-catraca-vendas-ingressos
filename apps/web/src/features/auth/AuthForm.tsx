@@ -43,21 +43,21 @@ export function AuthForm({ title, submitLabel, endpoint, fields }: Props) {
   const { errors, busy, submit } = useAuthSubmit(endpoint);
 
   return (
-    <>
+    <section className="card card--narrow">
       <h1>{title}</h1>
       <ErrorList errors={errors} />
       {/* noValidate: as mensagens vêm da API, todas de uma vez. */}
-      <form noValidate onSubmit={(event) => void submit(event)}>
+      <form className="form" noValidate onSubmit={(event) => void submit(event)}>
         {fields.map((field) => (
-          <p key={field.name}>
-            <label htmlFor={field.name}>{field.label}</label>{' '}
-            <input id={field.name} name={field.name} type={field.type} autoComplete={field.autoComplete} />
-          </p>
+          <div key={field.name} className="field">
+            <label htmlFor={field.name}>{field.label}</label>
+            <input className="input" id={field.name} name={field.name} type={field.type} autoComplete={field.autoComplete} />
+          </div>
         ))}
-        <button type="submit" disabled={busy}>
+        <button type="submit" className="btn btn--primary" disabled={busy} aria-busy={busy}>
           {submitLabel}
         </button>
       </form>
-    </>
+    </section>
   );
 }

@@ -42,25 +42,27 @@ export function CancellationSection(props: SectionProps) {
   const published = props.event.status === 'published';
 
   return (
-    <section data-slot="cancellation">
+    <section className="card" data-slot="cancellation">
       {published && <h2>Cancelamento</h2>}
       <ErrorList errors={errors} />
       {published && !confirming && (
-        <button key="ask" type="button" onClick={() => choose(true)}>
+        <button key="ask" className="btn btn--danger-outline" type="button" onClick={() => choose(true)}>
           Cancelar evento
         </button>
       )}
       {published && confirming && (
-        <div key="confirm">
-          <p>
+        <div key="confirm" className="stack">
+          <p className="alert alert--warning">
             O cancelamento é irreversível: os ingressos confirmados são estornados e os pendentes são cancelados.
           </p>
-          <button type="button" disabled={busy} onClick={() => choose(false)}>
-            Voltar
-          </button>{' '}
-          <button type="button" disabled={busy} onClick={() => void confirm()}>
-            Confirmar cancelamento
-          </button>
+          <div className="form__actions">
+            <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => choose(false)}>
+              Voltar
+            </button>
+            <button type="button" className="btn btn--danger" disabled={busy} aria-busy={busy} onClick={() => void confirm()}>
+              Confirmar cancelamento
+            </button>
+          </div>
         </div>
       )}
     </section>
