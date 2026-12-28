@@ -18,6 +18,7 @@ const event = {
   status: 'published',
 };
 const detail = `/api/organizer/events/${event.id}`;
+const dashboard = success({ confirmed: 0, pending: 0, checkIns: 0, availableSeats: 5, revenueCents: 0, refunded: 0 });
 const checkins = `POST ${detail}/checkins`;
 const granted = success({ outcome: 'granted', message: 'Entrada liberada' });
 const used = success({ outcome: 'already_used', message: 'Ingresso já utilizado' });
@@ -26,6 +27,7 @@ function open(status = 'published', extra: Record<string, FakeResponse> = {}) {
   const routes: Record<string, FakeResponse> = {
     '/api/auth/me': success(user('organizer')),
     [detail]: success({ ...event, status }),
+    [`${detail}/dashboard`]: dashboard,
     ...extra,
   };
   const fetchMock = renderApp(`/organizador/eventos/${event.id}`, routes);

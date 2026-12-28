@@ -9,6 +9,9 @@ import { createCancellationService, type CancellationService } from './cancellat
 import { createCheckInRepository } from './checkin/checkin.repository.js';
 import { registerCheckInRoutes } from './checkin/checkin.routes.js';
 import { createCheckInService, type CheckInService } from './checkin/checkin.service.js';
+import { createDashboardRepository } from './dashboard/dashboard.repository.js';
+import { registerDashboardRoutes } from './dashboard/dashboard.routes.js';
+import { createDashboardService, type DashboardService } from './dashboard/dashboard.service.js';
 import { createEventsRepository } from './events/events.repository.js';
 import { registerEventRoutes } from './events/events.routes.js';
 import { createEventsService, type EventsService } from './events/events.service.js';
@@ -27,6 +30,7 @@ export interface AppServices {
   tickets: TicketsService;
   checkin: CheckInService;
   cancellation: CancellationService;
+  dashboard: DashboardService;
 }
 
 export function createServices(db: Db): AppServices {
@@ -37,6 +41,7 @@ export function createServices(db: Db): AppServices {
     tickets: createTicketsService(createTicketsRepository(db)),
     checkin: createCheckInService(createCheckInRepository(db)),
     cancellation: createCancellationService(createCancellationRepository(db)),
+    dashboard: createDashboardService(createDashboardRepository(db)),
   };
 }
 
@@ -55,4 +60,5 @@ export const modules: AppModule[] = [
     registerPartnerRoutes(app, createPartnerService(createPartnerRepository(db), events, tickets)),
   (app, { checkin }) => registerCheckInRoutes(app, checkin),
   (app, { cancellation }) => registerCancellationRoutes(app, cancellation),
+  (app, { dashboard }) => registerDashboardRoutes(app, dashboard),
 ];

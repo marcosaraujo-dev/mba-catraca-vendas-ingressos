@@ -22,6 +22,9 @@ const event: OrganizerEvent = {
   status: 'draft',
 };
 const url = `${list}/${event.id}`;
+const dashboard = {
+  [`${url}/dashboard`]: success({ confirmed: 0, pending: 0, checkIns: 0, availableSeats: 2, revenueCents: 0, refunded: 0 }),
+};
 
 const sentBody = (fetchMock: ReturnType<typeof renderApp>, method: string) => {
   const call = fetchMock.mock.calls.find(([, init]) => init?.method === method);
@@ -89,6 +92,7 @@ describe('página de gestão', () => {
     const actions = userEvent.setup();
     const fetchMock = renderApp(`/organizador/eventos/${event.id}`, {
       ...me,
+      ...dashboard,
       [url]: success(event),
       [`POST ${url}/publish`]: success({ ...event, status: 'published' }),
     });
@@ -107,7 +111,7 @@ describe('página de gestão', () => {
 
   it('salva as alterações', async () => {
     const actions = userEvent.setup();
-    const fetchMock = renderApp(`/organizador/eventos/${event.id}`, { ...me, [url]: success(event) });
+    const fetchMock = renderApp(`/organizador/eventos/${event.id}`, { ...me, ...dashboard, [url]: success(event) });
 
     const price = await screen.findByLabelText('Preço (R$)');
     await actions.clear(price);
@@ -122,6 +126,7 @@ describe('página de gestão', () => {
     const actions = userEvent.setup();
     const routes: Parameters<typeof renderApp>[1] = {
       ...me,
+      ...dashboard,
       [url]: success(event),
       [`PUT ${url}`]: failure(409, 'Evento cancelado não pode ser alterado.'),
     };

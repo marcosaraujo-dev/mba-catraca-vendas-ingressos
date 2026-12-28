@@ -101,6 +101,10 @@ O que a F07 pode assumir de um evento `cancelled`:
 - os jobs do gateway continuam na fila e recebem `processed_at` sem alterar o ingresso;
 - mensagens de sucesso da página de gestão somem em evento cancelado (`DetailsSection` esconde o aviso e `CheckInSection` recria o formulário pela chave do status).
 
+### Painel
+
+`GET /api/organizer/events/:id/dashboard` (módulo `modules/dashboard/`) responde `{confirmed, pending, checkIns, availableSeats, revenueCents, refunded}`, calculados dos ingressos em uma transação `repeatable read` somente leitura, sem lock. Na web é a `DashboardSection`, que recarrega quando o evento muda; vendas e check-ins aparecem ao recarregar a página.
+
 ### Testes
 
 - Integração: `createTestApp()` de `apps/api/src/test/helpers.ts`, com `reset()` e `loginAs(email)`, sobre PostgreSQL real.
