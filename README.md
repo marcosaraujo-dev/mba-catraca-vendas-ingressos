@@ -134,4 +134,4 @@ Como se prova: testes de integração disparam compras simultâneas em várias r
 - Cada feature foi avaliada por um subagente novo, de contexto vazio, que não recebeu nada da conversa do implementador: apenas o [prompt do avaliador](docs/avaliacao/prompt-avaliador.md) preenchido.
 - O avaliador trabalha em um clone limpo do commit avaliado, com projeto Compose e porta próprios, e executa cada item do contrato (telas em um navegador em container).
 - Não altera código, contrato nem relatórios antigos. Cada avaliação gera um arquivo novo, commitado uma única vez.
-- Spec, plano e contrato entram na `main` antes do código, para o critério não se ajustar ao que foi feito.
+- Spec, plano e contrato entram na `main` antes do código, para o critério não se ajustar ao que foi feito. Houve uma exceção, o item T13 da F07: o dado do teste passava do preço máximo definido na F02 e foi corrigido durante a implementação, antes da avaliação (`132f1eb`).
