@@ -47,7 +47,7 @@ Ordem na compra: 401, 422, 404, 409.
 |---|---|
 | chave ausente ou inválida | 401 `unauthorized` |
 | campo ausente, tipo errado, e-mail mal formado, cartão sem 16 dígitos | 422 `invalid_request` |
-| JSON inválido, sem corpo, `Content-Type` errado ou ausente, corpo grande demais, byte NUL no corpo | 422 `invalid_request` |
+| JSON inválido, sem corpo, `Content-Type` errado ou ausente, corpo grande demais, byte NUL no corpo ou na query | 422 `invalid_request` |
 | evento inexistente, em rascunho, cancelado ou ID malformado (inclusive byte NUL) | 404 `event_not_available` |
 | sem vaga | 409 `sold_out` |
 | ingresso inexistente ou ID malformado (inclusive byte NUL) | 404 `ticket_not_found` |

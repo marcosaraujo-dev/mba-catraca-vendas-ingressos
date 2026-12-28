@@ -51,5 +51,6 @@ Toda mutação de evento ou ingresso roda em transação e faz `SELECT ... FOR U
 |---|---|---|
 | `CATRACA_PROJECT` | `catraca` | nome do projeto Compose (gates usam `<nome>-gates`) |
 | `CATRACA_PORT` | `8080` | porta publicada no host |
+| `PARTNER_API_KEY` | `catraca-partner-key` | chave da API de parceiros |
 
 O banco não publica porta. Sem `container_name`. Nenhum arquivo `.env` é necessário.
