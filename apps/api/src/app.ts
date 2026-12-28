@@ -20,7 +20,17 @@ export interface AppOptions {
 // O padrão (100) responde 414 fora do contrato; o Node já limita a URL a 16 KiB.
 const MAX_PARAM_LENGTH = 16 * 1024;
 
-const isApiUrl = (url: string) => /^\/api(\/|\?|$)/.test(url);
+/** Decodifica como o roteador: `/%61pi/...` também é API. */
+function decodedPath(url: string): string {
+  const [path = ''] = url.split('?');
+  try {
+    return decodeURI(path);
+  } catch {
+    return path;
+  }
+}
+
+const isApiUrl = (url: string) => /^\/api(\/|$)/.test(decodedPath(url));
 
 /** Erros anteriores ao roteamento: URL mal codificada responde o mesmo 404, no envelope. */
 const frameworkErrors: NonNullable<FastifyServerOptions['frameworkErrors']> = (error, request, reply) => {
@@ -68,9 +78,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
 
   app.addHook('preValidation', async (request, reply) => {
     // Endereço de tela com byte NUL entrega a aplicação, que mostra "Não encontrado".
-    // A rota casada também conta: `/%61pi/...` é API, embora a URL crua não pareça.
-    const isApiRoute = request.routeOptions.url?.startsWith('/api') ?? false;
-    const isPage = request.method === 'GET' && !isApiUrl(request.url) && !isApiRoute;
+    const isPage = request.method === 'GET' && !isApiUrl(request.url);
     if (isPage && reply.sendFile && (hasNul(request.params) || hasNul(request.query))) {
       return reply.sendFile('index.html');
     }
