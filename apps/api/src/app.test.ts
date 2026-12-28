@@ -58,6 +58,16 @@ describe('byte NUL na entrada', () => {
     expect((await get('/%61pi/sonda/a?q=%00')).statusCode).toBe(422);
   });
 
+  it('trata o prefixo codificado como API, casando ou não com uma rota', async () => {
+    expect((await get('/%61pi/inexistente?x=%00')).statusCode).toBe(422);
+    expect((await get('/%61pi/inexistente')).headers['content-type']).toContain('application/json');
+    await ctx.reset();
+    const headers = await ctx.loginAs('organizador.a@catraca.dev');
+    const me = await ctx.app.inject({ method: 'GET', url: '/%61pi/organizer/me', headers });
+
+    expect(me.statusCode).toBe(200);
+  });
+
   it('responde 422 no corpo, apontando o campo', async () => {
     const requests = [
       { url: '/api/auth/signup', payload: { name: `a${nul}b`, email: 'nul@teste.dev', password: 'segredo1' } },
