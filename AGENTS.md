@@ -90,6 +90,17 @@ Na web: `PurchaseSlot.tsx` é a compra na vitrine; `features/tickets/` tem "Meus
 
 `POST /api/organizer/events/:id/checkins` (módulo `modules/checkin/`) responde 200 `{outcome, message}` nas cinco situações de leitura. É o único ponto que grava `checked_in_at`, com o evento travado; na web é a `CheckInSection`.
 
+### Cancelamento
+
+`POST /api/organizer/events/:id/cancel` (módulo `modules/cancellation/`, sem corpo) responde `{id, status, refunded, cancelled}`; rascunho e evento já cancelado respondem 409. Na web é a `CancellationSection`.
+
+O que a F07 pode assumir de um evento `cancelled`:
+
+- não sobra ingresso `pending` nem `confirmed`: os confirmados viram `refunded` e os pendentes, `cancelled`; `declined` não muda;
+- `refunded` inclui quem já tinha feito check-in, com `checked_in_at` preservado;
+- os jobs do gateway continuam na fila e recebem `processed_at` sem alterar o ingresso;
+- mensagens de sucesso da página de gestão somem em evento cancelado (`DetailsSection` esconde o aviso e `CheckInSection` recria o formulário pela chave do status).
+
 ### Testes
 
 - Integração: `createTestApp()` de `apps/api/src/test/helpers.ts`, com `reset()` e `loginAs(email)`, sobre PostgreSQL real.
