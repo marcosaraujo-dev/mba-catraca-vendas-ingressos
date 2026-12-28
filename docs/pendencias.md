@@ -10,8 +10,8 @@ Defeitos conhecidos, fora dos contratos aprovados, a corrigir em branch posterio
 | P04 | F02, relatório 01 | baixa | `/organizador/eventos/%00` no navegador mostra JSON cru em vez de "Não encontrado". | resolvida em `9662fc2` |
 | P05 | F06, relatório 01 (D01) | baixa | Na vitrine aberta antes do cancelamento, a compra é recusada com "Recurso não encontrado." e a página não recarrega: o evento continua listado com o botão "Comprar". | resolvida em `9662fc2` |
 | P06 | F06, relatório 01 (D02) | baixa | "Publicar" em aba desatualizada de evento já cancelado responde "Só um rascunho pode ser publicado.", sem citar o cancelamento. | resolvida em `9662fc2` |
-| P07 | Verificação 02 das pendências (O01) | muito baixa | Com o prefixo codificado, endereço com byte NUL que não casa com rota nenhuma (ex.: `/%61pi/inexistente?x=%00`) responde o HTML da aplicação, como já acontece sem o NUL. Nada é exposto. | aceita, sem correção |
-| P08 | Verificação 02 das pendências (O02) | muito baixa | Com o prefixo codificado (`/%61pi/...`), o cookie de sessão é ignorado e a resposta é 401. Anterior a estas correções; nenhum cliente do produto monta a URL assim. | aceita, sem correção |
+| P07 | Verificação 02 das pendências (O01) | muito baixa | Com o prefixo codificado, endereço com byte NUL que não casa com rota nenhuma (ex.: `/%61pi/inexistente?x=%00`) responde o HTML da aplicação, como já acontece sem o NUL. Nada é exposto. | resolvida em `2c29f31` |
+| P08 | Verificação 02 das pendências (O02) | muito baixa | Com o prefixo codificado (`/%61pi/...`), o cookie de sessão é ignorado e a resposta é 401. Anterior a estas correções; nenhum cliente do produto monta a URL assim. | resolvida em `2c29f31` |
 
 ## Notas para as próximas waves
 
