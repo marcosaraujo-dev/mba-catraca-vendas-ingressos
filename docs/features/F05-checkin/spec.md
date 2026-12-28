@@ -27,7 +27,7 @@ Resposta 200 `{outcome, message}` para as cinco situações: são resultados de 
 | 4 | `checked_in_at` preenchido | `already_used` | Ingresso já utilizado |
 | 5 | nenhuma das anteriores | `granted` | Entrada liberada |
 
-- Código: espaços nas pontas removidos e maiúsculas/minúsculas ignoradas (D06). Qualquer texto não vazio que não seja um código do evento cai na situação 1, sem erro de formato.
+- Código: espaços nas pontas removidos e maiúsculas/minúsculas ignoradas (D06). Qualquer texto não vazio que não seja um código do evento cai na situação 1, sem erro de formato. A exceção é o byte NUL, recusado com 422 em toda a API.
 - `code` ausente, que não é texto ou vazio depois do `trim`: 422.
 - Sem sessão 401; participante 403; evento inexistente ou de outro organizador 404, sem dados. A posse é respondida antes da validação do corpo, como na edição de evento da F02.
 - Uma transação `READ COMMITTED`, só com `tx`: `lockEvent`; posse; validação; `findByCode`; a lista acima; marca `checked_in_at`. O lock do evento garante uma única liberação em leituras simultâneas (R10).
