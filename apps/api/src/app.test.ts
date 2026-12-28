@@ -53,6 +53,11 @@ describe('byte NUL na entrada', () => {
     }
   });
 
+  it('não entrega a aplicação em rota de API com o prefixo codificado', async () => {
+    expect((await get('/%61pi/sonda/a%00b')).statusCode).toBe(422);
+    expect((await get('/%61pi/sonda/a?q=%00')).statusCode).toBe(422);
+  });
+
   it('responde 422 no corpo, apontando o campo', async () => {
     const requests = [
       { url: '/api/auth/signup', payload: { name: `a${nul}b`, email: 'nul@teste.dev', password: 'segredo1' } },

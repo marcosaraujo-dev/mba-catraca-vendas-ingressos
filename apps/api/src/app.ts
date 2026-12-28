@@ -68,7 +68,9 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
 
   app.addHook('preValidation', async (request, reply) => {
     // Endereço de tela com byte NUL entrega a aplicação, que mostra "Não encontrado".
-    const isPage = request.method === 'GET' && !isApiUrl(request.url);
+    // A rota casada também conta: `/%61pi/...` é API, embora a URL crua não pareça.
+    const isApiRoute = request.routeOptions.url?.startsWith('/api') ?? false;
+    const isPage = request.method === 'GET' && !isApiUrl(request.url) && !isApiRoute;
     if (isPage && reply.sendFile && (hasNul(request.params) || hasNul(request.query))) {
       return reply.sendFile('index.html');
     }
