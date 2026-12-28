@@ -14,5 +14,6 @@ Defeitos conhecidos, fora dos contratos aprovados, a corrigir em branch posterio
 - **Processo:** cada implementador trabalha em worktree fora da pasta principal, com `CATRACA_PROJECT` e `CATRACA_PORT` próprios; a pasta principal fica na `main`.
 - **F02:** o contrato inclui P01 e P02 como itens; lotação e preço acima do limite de `integer` respondem 422; XF-F01-F02 verificado também por chamada direta à API interna; data com fuso explícito testada com o container em UTC.
 - **F03:** criar já os cinco status do ingresso e a coluna de check-in, para F04 e F05 não precisarem de migration na wave paralela.
+- **Fluxo final:** incluir a checagem de que um check-in feito na tela aparece como `checkedIn: true` na API de parceiros (já conferida na `main` após a W4, em `de6bed9`).
 - **W5 (F06):** a API de parceiros e o check-in já tratam evento `cancelled` e ingressos `cancelled`/`refunded`; a F06 só precisa gravar esses estados, na mesma transação e depois do `lockEvent`. A tela de check-in mantém o campo em evento cancelado.
 - **W6 (F07):** a seção de check-in não recarrega o painel; o painel atualiza ao recarregar a página (suficiente pelo brief).
