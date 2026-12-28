@@ -62,7 +62,8 @@ export function DetailsSection(props: SectionProps) {
   return (
     <section>
       <Summary event={event} />
-      {notice && <p role="status">{notice}</p>}
+      {/* Em evento cancelado não sobra sucesso anterior; os erros continuam visíveis. */}
+      {notice && event.status !== 'cancelled' && <p role="status">{notice}</p>}
       <ErrorList errors={errors} />
       {event.status === 'draft' && (
         <button type="button" onClick={() => void publish()}>
