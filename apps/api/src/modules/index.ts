@@ -3,6 +3,9 @@ import type { Db } from '../db/client.js';
 import { createAuthRepository } from './auth/auth.repository.js';
 import { registerAuthRoutes } from './auth/auth.routes.js';
 import { createAuthService, type AuthService } from './auth/auth.service.js';
+import { createCancellationRepository } from './cancellation/cancellation.repository.js';
+import { registerCancellationRoutes } from './cancellation/cancellation.routes.js';
+import { createCancellationService, type CancellationService } from './cancellation/cancellation.service.js';
 import { createCheckInRepository } from './checkin/checkin.repository.js';
 import { registerCheckInRoutes } from './checkin/checkin.routes.js';
 import { createCheckInService, type CheckInService } from './checkin/checkin.service.js';
@@ -23,6 +26,7 @@ export interface AppServices {
   events: EventsService;
   tickets: TicketsService;
   checkin: CheckInService;
+  cancellation: CancellationService;
 }
 
 export function createServices(db: Db): AppServices {
@@ -32,6 +36,7 @@ export function createServices(db: Db): AppServices {
     events: createEventsService(createEventsRepository(db)),
     tickets: createTicketsService(createTicketsRepository(db)),
     checkin: createCheckInService(createCheckInRepository(db)),
+    cancellation: createCancellationService(createCancellationRepository(db)),
   };
 }
 
@@ -49,4 +54,5 @@ export const modules: AppModule[] = [
   (app, { db, events, tickets }) =>
     registerPartnerRoutes(app, createPartnerService(createPartnerRepository(db), events, tickets)),
   (app, { checkin }) => registerCheckInRoutes(app, checkin),
+  (app, { cancellation }) => registerCancellationRoutes(app, cancellation),
 ];

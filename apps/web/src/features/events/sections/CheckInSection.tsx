@@ -68,5 +68,10 @@ function CheckInForm({ eventId }: { eventId: string }) {
 
 /** Check-in por código, na página de gestão de evento publicado ou cancelado. */
 export function CheckInSection({ event }: SectionProps) {
-  return <section data-slot="checkin">{event.status !== 'draft' && <CheckInForm eventId={event.id} />}</section>;
+  // A chave descarta o resultado de leituras anteriores quando o status muda.
+  return (
+    <section data-slot="checkin">
+      {event.status !== 'draft' && <CheckInForm key={event.status} eventId={event.id} />}
+    </section>
+  );
 }
