@@ -86,6 +86,10 @@ A API de parceiros está em `modules/partner/`: sem envelope, com `setErrorHandl
 
 Na web: `PurchaseSlot.tsx` é a compra na vitrine; `features/tickets/` tem "Meus ingressos"; `features/events/sections/` tem uma seção por arquivo na página de gestão (`CheckInSection`, `CancellationSection`, `DashboardSection`), todas com `SectionProps`. Para carregar dados há `useLoad`, para erros `ErrorList`, e para datas e valores `features/events/format.ts`.
 
+### Check-in
+
+`POST /api/organizer/events/:id/checkins` (módulo `modules/checkin/`) responde 200 `{outcome, message}` nas cinco situações de leitura. É o único ponto que grava `checked_in_at`, com o evento travado; na web é a `CheckInSection`.
+
 ### Testes
 
 - Integração: `createTestApp()` de `apps/api/src/test/helpers.ts`, com `reset()` e `loginAs(email)`, sobre PostgreSQL real.

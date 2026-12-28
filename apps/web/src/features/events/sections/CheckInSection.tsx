@@ -1,5 +1,72 @@
-import type { FC } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
+import { api, type ApiError } from '../../../app/api';
+import { ErrorList } from '../../../app/ErrorList';
 import type { SectionProps } from './section-props';
 
-/** Espaço da F05 na página de gestão. */
-export const CheckInSection: FC<SectionProps> = () => <section data-slot="checkin" />;
+interface CheckInReading {
+  outcome: string;
+  message: string;
+}
+
+function useCheckIn(eventId: string) {
+  const [code, setCode] = useState('');
+  const [message, setMessage] = useState('');
+  const [errors, setErrors] = useState<ApiError[]>([]);
+  const [busy, setBusy] = useState(false);
+  // Vale antes da próxima renderização, quando o botão ainda não está desabilitado.
+  const sending = useRef(false);
+
+  async function submit(form: FormEvent) {
+    form.preventDefault();
+    // Campo vazio não é leitura: um segundo clique logo após a resposta apagaria a mensagem.
+    if (sending.current || code.trim() === '') return;
+    sending.current = true;
+    setBusy(true);
+    setMessage('');
+    setErrors([]);
+    const url = `/api/organizer/events/${encodeURIComponent(eventId)}/checkins`;
+    const response = await api<CheckInReading>(url, { method: 'POST', body: { code } });
+    if (response.ok) {
+      setMessage(response.data.message);
+      setCode('');
+    } else {
+      setErrors(response.errors);
+    }
+    sending.current = false;
+    setBusy(false);
+  }
+
+  return { code, setCode, message, errors, busy, submit };
+}
+
+function CheckInForm({ eventId }: { eventId: string }) {
+  const id = useId();
+  const { code, setCode, message, errors, busy, submit } = useCheckIn(eventId);
+  return (
+    <>
+      <h2>Check-in</h2>
+      <ErrorList errors={errors} />
+      <form noValidate onSubmit={(form) => void submit(form)}>
+        <label htmlFor={id}>Código do ingresso</label>{' '}
+        <input
+          id={id}
+          type="text"
+          autoComplete="off"
+          // Somente leitura, e não desabilitado, para o foco continuar no campo.
+          readOnly={busy}
+          value={code}
+          onChange={(change) => setCode(change.target.value)}
+        />{' '}
+        <button type="submit" disabled={busy}>
+          Validar
+        </button>
+      </form>
+      {message && <p role="status">{message}</p>}
+    </>
+  );
+}
+
+/** Check-in por código, na página de gestão de evento publicado ou cancelado. */
+export function CheckInSection({ event }: SectionProps) {
+  return <section data-slot="checkin">{event.status !== 'draft' && <CheckInForm eventId={event.id} />}</section>;
+}
