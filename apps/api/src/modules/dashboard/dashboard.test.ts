@@ -153,12 +153,12 @@ describe('painel do evento', () => {
   });
 
   it('devolve como número a receita acima do limite de `integer`', async () => {
-    const eventId = await createEvent({ priceCents: 2_000_000_000 });
-    await bought(eventId, participant);
-    await bought(eventId, participant);
+    // Preço máximo de um evento; 22 vendas passam de 2.147.483.647 centavos.
+    const eventId = await createEvent({ capacity: 22, priceCents: 100_000_000 });
+    for (let index = 0; index < 22; index += 1) await bought(eventId, participant);
     await settle(5_000);
 
-    expect((await dashboard(eventId)).revenueCents).toBe(4_000_000_000);
+    expect((await dashboard(eventId)).revenueCents).toBe(2_200_000_000);
   });
 
   it('nega quem não é o dono, sem números', async () => {
