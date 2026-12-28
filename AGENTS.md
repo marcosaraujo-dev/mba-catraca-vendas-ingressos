@@ -82,6 +82,8 @@ No Linux, acrescente `--user "$(id -u):$(id -g)"` para os arquivos gerados não 
 
 Atalhos de compra para testes de integração: `salesDriver` em `apps/api/src/test/sales.ts`.
 
+A API de parceiros está em `modules/partner/`: sem envelope, com `setErrorHandler` próprio (`partner.errors.ts`) e chave em `PARTNER_API_KEY` (`shared/config.ts`). `InvalidCharacterError.source` diz se o byte NUL veio de parâmetro, consulta ou corpo.
+
 Na web: `PurchaseSlot.tsx` é a compra na vitrine; `features/tickets/` tem "Meus ingressos"; `features/events/sections/` tem uma seção por arquivo na página de gestão (`CheckInSection`, `CancellationSection`, `DashboardSection`), todas com `SectionProps`. Para carregar dados há `useLoad`, para erros `ErrorList`, e para datas e valores `features/events/format.ts`.
 
 ### Check-in

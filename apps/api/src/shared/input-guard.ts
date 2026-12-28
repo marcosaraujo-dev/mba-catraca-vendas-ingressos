@@ -2,12 +2,17 @@ import type { FastifyRequest } from 'fastify';
 
 const NUL = String.fromCharCode(0);
 
+export type InputSource = 'params' | 'query' | 'body';
+
 /** Erro 422 lançado para o `setErrorHandler` do módulo formatar no próprio contrato. */
 export class InvalidCharacterError extends Error {
   readonly statusCode = 422;
   readonly code = 'INVALID_CHARACTER';
 
-  constructor(readonly field: string) {
+  constructor(
+    readonly field: string,
+    readonly source: InputSource,
+  ) {
     super('O texto contém um caractere não permitido.');
   }
 }
@@ -28,10 +33,13 @@ function findNul(input: unknown): string | null {
   return null;
 }
 
+export const hasNul = (input: unknown): boolean => findNul(input) !== null;
+
 export function rejectNulBytes(request: FastifyRequest): Promise<void> {
-  for (const input of [request.params, request.query, request.body]) {
+  const inputs = [['params', request.params], ['query', request.query], ['body', request.body]] as const;
+  for (const [source, input] of inputs) {
     const field = findNul(input);
-    if (field !== null) return Promise.reject(new InvalidCharacterError(field));
+    if (field !== null) return Promise.reject(new InvalidCharacterError(field, source));
   }
   return Promise.resolve();
 }

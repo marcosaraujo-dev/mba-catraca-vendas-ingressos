@@ -8,6 +8,7 @@ services:
     environment:
       DATABASE_URL: postgres://catraca:catraca@db:5432/catraca
       PORT: "8080"
+      PARTNER_API_KEY: ${PARTNER_API_KEY:-catraca-partner-key}
     ports:
       - "${CATRACA_PORT:-8080}:8080"
     depends_on:
