@@ -45,22 +45,32 @@ function usePurchase({ event, reload, onNotice }: PurchaseSlotProps) {
 }
 
 /** Compra de um ingresso por um participante. */
-function PurchaseForm({ purchase }: { purchase: ReturnType<typeof usePurchase> }) {
+function PurchaseForm({ purchase, titleId }: { purchase: ReturnType<typeof usePurchase>; titleId: string }) {
   const id = useId();
   return (
     <>
       <ErrorList errors={purchase.errors} />
-      <form noValidate onSubmit={(form) => void purchase.submit(form)}>
-        <label htmlFor={id}>Número do cartão</label>{' '}
-        <input
+      <form className="form form--inline" noValidate onSubmit={(form) => void purchase.submit(form)}>
+        <div className="field">
+          <label htmlFor={id}>Número do cartão</label>
+          <input
+          className="input"
+          aria-describedby={titleId}
           id={id}
           type="text"
           inputMode="numeric"
           autoComplete="cc-number"
           value={purchase.cardNumber}
           onChange={(change) => purchase.setCardNumber(change.target.value)}
-        />{' '}
-        <button type="submit" disabled={purchase.busy}>
+        />
+        </div>
+        <button
+          type="submit"
+          className="btn btn--primary"
+          aria-describedby={titleId}
+          disabled={purchase.busy}
+          aria-busy={purchase.busy}
+        >
           Comprar
         </button>
       </form>
@@ -75,16 +85,16 @@ export function PurchaseSlot(props: PurchaseSlotProps) {
   const { event } = props;
 
   function action() {
-    if (event.availableSeats === 0) return <p>Ingressos esgotados</p>;
+    if (event.availableSeats === 0) return <p className="sold-out">Ingressos esgotados</p>;
     if (loading) return null;
-    if (!user) return <Link to="/entrar">Entrar para comprar</Link>;
-    return user.role === 'participant' ? <PurchaseForm purchase={purchase} /> : null;
+    if (!user) return <Link to="/entrar" className="btn btn--primary">Entrar para comprar</Link>;
+    return user.role === 'participant' ? <PurchaseForm purchase={purchase} titleId={`titulo-${event.id}`} /> : null;
   }
 
   return (
-    <div data-slot="purchase" data-event-id={event.id}>
+    <div className="purchase" data-slot="purchase" data-event-id={event.id}>
       {purchase.purchased && user?.role === 'participant' && (
-        <p role="status">
+        <p role="status" className="alert alert--success">
           Compra registrada. Acompanhe em <Link to="/meus-ingressos">Meus ingressos</Link>.
         </p>
       )}

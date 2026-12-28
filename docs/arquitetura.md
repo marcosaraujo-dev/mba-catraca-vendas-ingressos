@@ -14,6 +14,7 @@ apps/api/src/
 apps/web/src/
   app/              rotas, layout, sessão, cliente HTTP
   features/<nome>/  páginas e componentes da feature
+  styles/           tokens de design e folha de estilo
 scripts/            up.mjs, down.mjs, gates.mjs, traceability.mjs (só APIs do Node, compatíveis com Node 18)
 ```
 

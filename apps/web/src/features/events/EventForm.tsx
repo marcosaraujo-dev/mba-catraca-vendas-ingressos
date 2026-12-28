@@ -12,12 +12,12 @@ interface Props {
 }
 
 const FIELDS = [
-  { name: 'name', label: 'Nome', type: 'text', value: (event: OrganizerEvent) => event.name },
-  { name: 'venue', label: 'Local', type: 'text', value: (event: OrganizerEvent) => event.venue },
+  { name: 'name', label: 'Nome', type: 'text', wide: true, value: (event: OrganizerEvent) => event.name },
+  { name: 'venue', label: 'Local', type: 'text', wide: true, value: (event: OrganizerEvent) => event.venue },
   { name: 'date', label: 'Data', type: 'date', value: (event: OrganizerEvent) => dateInputValue(event.startsAt) },
   { name: 'time', label: 'Horário', type: 'time', value: (event: OrganizerEvent) => timeInputValue(event.startsAt) },
-  { name: 'capacity', label: 'Lotação', type: 'text', value: (event: OrganizerEvent) => String(event.capacity) },
-  { name: 'price', label: 'Preço (R$)', type: 'text', value: (event: OrganizerEvent) => priceInputValue(event.priceCents) },
+  { name: 'capacity', label: 'Lotação', type: 'text', inputMode: 'numeric' as const, value: (event: OrganizerEvent) => String(event.capacity) },
+  { name: 'price', label: 'Preço (R$)', type: 'text', inputMode: 'decimal' as const, value: (event: OrganizerEvent) => priceInputValue(event.priceCents) },
 ];
 
 function toPayload(form: HTMLFormElement): EventPayload {
@@ -55,16 +55,23 @@ export function EventForm({ initial, submitLabel, onSubmit }: Props) {
     <>
       <ErrorList errors={errors} />
       {/* noValidate: as mensagens vêm da API, todas de uma vez. */}
-      <form noValidate onSubmit={(event) => void submit(event)}>
+      <form className="form form--grid" noValidate onSubmit={(event) => void submit(event)}>
         {FIELDS.map((field) => (
-          <p key={field.name}>
-            <label htmlFor={field.name}>{field.label}</label>{' '}
-            <input id={field.name} name={field.name} type={field.type} defaultValue={initial && field.value(initial)} />
-          </p>
+          <div key={field.name} className={'wide' in field ? 'field field--wide' : 'field'}>
+            <label htmlFor={field.name}>{field.label}</label>
+            <input
+              className="input"
+              id={field.name}
+              name={field.name}
+              type={field.type}
+              inputMode={'inputMode' in field ? field.inputMode : undefined} defaultValue={initial && field.value(initial)} />
+          </div>
         ))}
-        <button type="submit" disabled={busy}>
-          {submitLabel}
-        </button>
+        <div className="form__actions">
+          <button type="submit" className="btn btn--primary" disabled={busy} aria-busy={busy}>
+            {submitLabel}
+          </button>
+        </div>
       </form>
     </>
   );

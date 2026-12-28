@@ -84,6 +84,8 @@ Atalhos de compra para testes de integração: `salesDriver` em `apps/api/src/te
 
 A API de parceiros está em `modules/partner/`: sem envelope, com `setErrorHandler` próprio (`partner.errors.ts`) e chave em `PARTNER_API_KEY` (`shared/config.ts`). `InvalidCharacterError.source` diz se o byte NUL veio de parâmetro, consulta ou corpo.
 
+Estilos: CSS próprio em `apps/web/src/styles/` (`tokens.css` e `app.css`, classes `card`, `btn--*`, `field`, `alert--*`, `badge--*`), sem biblioteca. Cores e espaços saem dos tokens.
+
 Na web: `PurchaseSlot.tsx` é a compra na vitrine; `features/tickets/` tem "Meus ingressos"; `features/events/sections/` tem uma seção por arquivo na página de gestão (`CheckInSection`, `CancellationSection`, `DashboardSection`), todas com `SectionProps`. Para carregar dados há `useLoad`, para erros `ErrorList`, e para datas e valores `features/events/format.ts`.
 
 ### Check-in

@@ -1,3 +1,5 @@
+import type { BadgeTone } from '../../app/StatusBadge';
+
 export type EventStatus = 'draft' | 'published' | 'cancelled';
 
 /** Evento na área do organizador. */
@@ -30,6 +32,12 @@ export interface EventPayload {
   capacity: number | null;
   priceCents: number | null;
 }
+
+export const STATUS_TONE: Record<EventStatus, BadgeTone> = {
+  draft: 'neutral',
+  published: 'success',
+  cancelled: 'danger',
+};
 
 export const STATUS_LABEL: Record<EventStatus, string> = {
   draft: 'Rascunho',

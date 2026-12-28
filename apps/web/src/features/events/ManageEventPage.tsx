@@ -13,9 +13,9 @@ const NOT_FOUND_STATUSES = [404, 422];
 function ManageEvent({ id }: { id: string }) {
   const { result, reload } = useLoad<OrganizerEvent>(`/api/organizer/events/${encodeURIComponent(id)}`);
 
-  if (!result) return <p>Carregando...</p>;
+  if (!result) return <p className="card state">Carregando...</p>;
   if (!result.ok) {
-    if (NOT_FOUND_STATUSES.includes(result.status)) return <h1>Não encontrado</h1>;
+    if (NOT_FOUND_STATUSES.includes(result.status)) return <h1 className="card state">Não encontrado</h1>;
     return <ErrorList errors={result.errors} />;
   }
   const section = { event: result.data, reload };
