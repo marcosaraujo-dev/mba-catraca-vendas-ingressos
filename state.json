@@ -1,13 +1,13 @@
 {
   "projeto": "catraca",
-  "atualizadoEm": "2026-12-27",
+  "atualizadoEm": "2026-12-28",
   "features": [
     { "id": "F01", "nome": "Fundação", "status": "concluida", "relatorio": "docs/features/F01-fundacao/avaliacoes/02-2026-12-26-0c4a03a.md", "pr": "https://github.com/marcosaraujo-dev/mba-catraca-vendas-ingressos/pull/1" },
     { "id": "F02", "nome": "Eventos, vitrine e gestão", "status": "concluida", "relatorio": "docs/features/F02-eventos/avaliacoes/01-2026-12-26-bb18746.md", "pr": "https://github.com/marcosaraujo-dev/mba-catraca-vendas-ingressos/pull/2" },
     { "id": "F03", "nome": "Compra, gateway e Meus ingressos", "status": "concluida", "relatorio": "docs/features/F03-compra/avaliacoes/01-2026-12-27-a4eb4e7.md", "pr": "https://github.com/marcosaraujo-dev/mba-catraca-vendas-ingressos/pull/3" },
     { "id": "F04", "nome": "API de parceiros", "status": "concluida", "relatorio": "docs/features/F04-parceiros/avaliacoes/01-2026-12-27-1892627.md", "pr": "https://github.com/marcosaraujo-dev/mba-catraca-vendas-ingressos/pull/5" },
     { "id": "F05", "nome": "Check-in", "status": "concluida", "relatorio": "docs/features/F05-checkin/avaliacoes/01-2026-12-27-1fba905.md", "pr": "https://github.com/marcosaraujo-dev/mba-catraca-vendas-ingressos/pull/4" },
-    { "id": "F06", "nome": "Cancelamento", "status": "pendente", "relatorio": null, "pr": null },
+    { "id": "F06", "nome": "Cancelamento", "status": "em_andamento", "relatorio": null, "pr": null },
     { "id": "F07", "nome": "Painel", "status": "pendente", "relatorio": null, "pr": null }
   ]
 }
