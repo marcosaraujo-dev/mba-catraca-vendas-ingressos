@@ -8,6 +8,6 @@
     { "id": "F04", "nome": "API de parceiros", "status": "concluida", "relatorio": "docs/features/F04-parceiros/avaliacoes/01-2026-12-27-1892627.md", "pr": "https://github.com/marcosaraujo-dev/mba-catraca-vendas-ingressos/pull/5" },
     { "id": "F05", "nome": "Check-in", "status": "concluida", "relatorio": "docs/features/F05-checkin/avaliacoes/01-2026-12-27-1fba905.md", "pr": "https://github.com/marcosaraujo-dev/mba-catraca-vendas-ingressos/pull/4" },
     { "id": "F06", "nome": "Cancelamento", "status": "concluida", "relatorio": "docs/features/F06-cancelamento/avaliacoes/01-2026-12-28-42a4ef6.md", "pr": "https://github.com/marcosaraujo-dev/mba-catraca-vendas-ingressos/pull/6" },
-    { "id": "F07", "nome": "Painel", "status": "pendente", "relatorio": null, "pr": null }
+    { "id": "F07", "nome": "Painel", "status": "em_andamento", "relatorio": null, "pr": null }
   ]
 }
