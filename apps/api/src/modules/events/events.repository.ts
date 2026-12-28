@@ -42,6 +42,12 @@ export async function lockEvent(tx: Tx, eventId: string): Promise<Event | null> 
   return row ? toEvent(row) : null;
 }
 
+/** Leitura sem lock: para decidir venda ou alteração, use `lockEvent`. */
+export async function findById(executor: Db | Tx, eventId: string): Promise<Event | null> {
+  const [row] = await executor.select().from(events).where(eq(events.id, eventId));
+  return row ? toEvent(row) : null;
+}
+
 function lockedEvent(tx: Tx, id: string, event: Event | null): LockedEvent {
   return {
     event,
@@ -67,10 +73,7 @@ export function createEventsRepository(db: Db): EventsRepository {
       if (!row) throw new Error('A inserção do evento não devolveu a linha.');
       return toEvent(row);
     },
-    async findById(id) {
-      const [row] = await db.select().from(events).where(eq(events.id, id));
-      return row ? toEvent(row) : null;
-    },
+    findById: (id) => findById(db, id),
     async listByOrganizer(organizerId) {
       const rows = await db
         .select()
