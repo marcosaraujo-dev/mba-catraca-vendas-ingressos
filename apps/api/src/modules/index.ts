@@ -58,7 +58,7 @@ export const modules: AppModule[] = [
   (app, { tickets }) => registerTicketRoutes(app, tickets),
   (app, { db, events, tickets }) =>
     registerPartnerRoutes(app, createPartnerService(createPartnerRepository(db), events, tickets)),
-  (app, { checkin }) => registerCheckInRoutes(app, checkin),
-  (app, { cancellation }) => registerCancellationRoutes(app, cancellation),
+  (app, { checkin, events }) => registerCheckInRoutes(app, checkin, events),
+  (app, { cancellation, events }) => registerCancellationRoutes(app, cancellation, events),
   (app, { dashboard }) => registerDashboardRoutes(app, dashboard),
 ];

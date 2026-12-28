@@ -9,9 +9,11 @@ export interface PurchaseSlotProps {
   event: ShowcaseEvent;
   /** Recarrega a vitrine, para atualizar `availableSeats`. */
   reload: () => Promise<void>;
+  /** Aviso da página: sobrevive à saída do evento da vitrine. Vazio para limpar. */
+  onNotice: (message: string) => void;
 }
 
-function usePurchase({ event, reload }: PurchaseSlotProps) {
+function usePurchase({ event, reload, onNotice }: PurchaseSlotProps) {
   const [cardNumber, setCardNumber] = useState('');
   const [errors, setErrors] = useState<ApiError[]>([]);
   const [busy, setBusy] = useState(false);
@@ -22,6 +24,7 @@ function usePurchase({ event, reload }: PurchaseSlotProps) {
     setBusy(true);
     setErrors([]);
     setPurchased(false);
+    onNotice('');
     const url = `/api/events/${encodeURIComponent(event.id)}/purchases`;
     const response = await api(url, { method: 'POST', body: { cardNumber } });
     if (response.ok) {
@@ -30,8 +33,11 @@ function usePurchase({ event, reload }: PurchaseSlotProps) {
     } else {
       setErrors(response.errors);
     }
-    // No 409 a página estava desatualizada: recarrega para mostrar as vagas atuais.
-    if (response.ok || response.status === 409) await reload();
+    // No 404 o evento saiu de venda depois que a página foi aberta.
+    const gone = !response.ok && response.status === 404;
+    if (gone) onNotice(`O evento "${event.name}" não está mais à venda.`);
+    // No 409 ou no 404 a página estava desatualizada: recarrega para mostrar a vitrine atual.
+    if (response.ok || response.status === 409 || gone) await reload();
     setBusy(false);
   }
 

@@ -44,6 +44,15 @@ describe('aplicação', () => {
 describe('byte NUL na entrada', () => {
   const nul = String.fromCharCode(0);
 
+  it('entrega a aplicação em endereço de tela, sem JSON cru', async () => {
+    for (const url of ['/organizador/eventos/%00', '/organizador/eventos/a%00b', '/?q=%00']) {
+      const response = await get(url);
+
+      expect(response.statusCode).toBe(200);
+      expect(response.body).toContain('Catraca');
+    }
+  });
+
   it('responde 422 no corpo, apontando o campo', async () => {
     const requests = [
       { url: '/api/auth/signup', payload: { name: `a${nul}b`, email: 'nul@teste.dev', password: 'segredo1' } },

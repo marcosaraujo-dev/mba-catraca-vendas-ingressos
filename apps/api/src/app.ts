@@ -7,7 +7,7 @@ import { SESSION_COOKIE } from './modules/auth/auth.routes.js';
 import { createServices, modules } from './modules/index.js';
 import { DEFAULT_PARTNER_API_KEY } from './shared/config.js';
 import { handleError, NOT_FOUND_ERROR, sendErrors } from './shared/errors.js';
-import { rejectNulBytes } from './shared/input-guard.js';
+import { hasNul, rejectNulBytes } from './shared/input-guard.js';
 
 export interface AppOptions {
   db: Db;
@@ -66,7 +66,14 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     if (token && isApiUrl(request.url)) request.user = await services.auth.authenticate(token);
   });
 
-  app.addHook('preValidation', rejectNulBytes);
+  app.addHook('preValidation', async (request, reply) => {
+    // Endereço de tela com byte NUL entrega a aplicação, que mostra "Não encontrado".
+    const isPage = request.method === 'GET' && !isApiUrl(request.url);
+    if (isPage && reply.sendFile && (hasNul(request.params) || hasNul(request.query))) {
+      return reply.sendFile('index.html');
+    }
+    return rejectNulBytes(request);
+  });
 
   for (const register of modules) {
     await app.register((scope, _options, done) => {

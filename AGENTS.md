@@ -56,7 +56,7 @@ No Linux, acrescente `--user "$(id -u):$(id -g)"` para os arquivos gerados não 
 
 - Módulo novo: `apps/api/src/modules/<nome>/` com `routes`, `service` e `repository`; registre-o em `modules/index.ts`.
 - Camadas: `routes` valida com Zod (`parseInput`) e responde (`sendResult`); `service` devolve `Result<T>`; só o `repository` usa Drizzle.
-- Guardas: `{ preHandler: requireParticipant }` ou `requireOrganizer`; o usuário vem de `currentUser(request)`, nunca do corpo.
+- Guardas em `onRequest`, antes da leitura do corpo: `{ onRequest: requireParticipant }` ou `requireOrganizer`; em rota com corpo para um evento, `ownEventOnly(events)` (`modules/events/events.guards.ts`), que também confere a posse; o usuário vem de `currentUser(request)`, nunca do corpo.
 - Cada módulo tem escopo próprio no Fastify: a API de parceiros pode definir seu `setErrorHandler` para responder sem envelope.
 - Migration aplicada não é editada. Features em paralelo: quem integrar depois apaga a própria migration e gera de novo.
 

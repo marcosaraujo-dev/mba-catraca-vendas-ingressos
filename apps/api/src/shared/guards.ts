@@ -8,7 +8,7 @@ declare module 'fastify' {
   }
 }
 
-/** `preHandler` que exige sessão (401) com o papel informado (403). */
+/** Guarda de `onRequest` que exige sessão (401) com o papel informado (403). */
 function requireRole(role: Role) {
   return async (request: FastifyRequest, reply: FastifyReply) => {
     if (!request.user) {
